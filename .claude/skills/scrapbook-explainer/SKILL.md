@@ -81,6 +81,10 @@ For the "stop-motion me" assets, follow the reel's workflow and use the user's o
 2. Body sheet: from an outfit reference, generate a sheet of headless bodies in several poses, then
    cut those out the same way.
 3. Composite the head about 1.3–1.5× real scale onto the body. The oversized head is the charm.
+4. **Seat the head low.** The chin must land on the collarbone and hide the neck stump completely.
+   A head that floats above the neck, with a gap or a visible neck edge, is the most common defect.
+   In `videos/src/kit.tsx`, the chin overlaps the neck by about 26% of the head's height. Before any
+   full render, render the `NeckTest` composition (every pose at once) and check there's no gap.
 
 Only ever make a character from the user's own face, or from a person who has consented. Never
 make one of someone else.

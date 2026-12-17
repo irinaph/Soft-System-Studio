@@ -141,7 +141,7 @@ export const Me: React.FC<{face: Face; pose?: Pose; x: number; y: number; size?:
   return (
     <div style={{position: 'absolute', inset: 0, transform: `translate(${b.x}px, ${b.y + (1 - p) * 80}px)`, opacity: Math.min(1, p * 2)}}>
       <Img src={staticFile(`private/body_${pose}.png`)} style={{position: 'absolute', left, top, width: bw, height: bh}} />
-      <div style={{position: 'absolute', left: neckX - hw / 2, top: neckY - hh + hh * 0.07, width: hw, height: hh, transform: `rotate(${b.r * 1.5}deg)`}}>
+      <div style={{position: 'absolute', left: neckX - hw / 2, top: neckY - hh + hh * 0.26, width: hw, height: hh, transform: `rotate(${b.r * 1.5}deg)`}}>
         <Img src={staticFile(`private/face_${face}.png`)} style={{width: '100%', height: '100%'}} />
         {selected && <Selection w={hw} h={hh} />}
       </div>
