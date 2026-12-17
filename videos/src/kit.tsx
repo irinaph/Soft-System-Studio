@@ -112,26 +112,38 @@ export const Note: React.FC<{text: string; x: number; y: number; at?: number; si
 };
 
 // ---------- Character ----------
-export type Head = 'neutral' | 'smile' | 'smirk';
-const HEAD_RATIO: Record<Head, number> = {neutral: 1093 / 1003, smile: 398 / 524, smirk: 1170 / 992};
+// Pieces cut from the generated face and body sheets (public/private, not committed).
+export type Face = 'neutral' | 'smile' | 'sideeye' | 'surprised' | 'hmm' | 'wink';
+export type Pose = 'stand' | 'crossed' | 'shrug' | 'point' | 'laptop' | 'wave';
+const FACE = {w: 615, h: 852};
+// w/h in px; neckX/neckY = where the neck stump sits, as a fraction of the body image.
+const POSE: Record<Pose, {w: number; h: number; neckX: number; neckY: number}> = {
+  stand: {w: 282, h: 822, neckX: 0.504, neckY: 0},
+  crossed: {w: 294, h: 823, neckX: 0.544, neckY: 0},
+  shrug: {w: 553, h: 816, neckX: 0.522, neckY: 0},
+  point: {w: 397, h: 838, neckX: 0.34, neckY: 0.012},
+  laptop: {w: 473, h: 500, neckX: 0.383, neckY: 0.065},
+  wave: {w: 374, h: 835, neckX: 0.56, neckY: 0.03},
+};
 
-/** Big-head cutout: real head ~1.5× scale on the outfit body. (x, y) = feet centre. */
-export const Me: React.FC<{head: Head; x: number; y: number; h?: number; at?: number; seed?: string; selected?: boolean}> = ({
-  head, x, y, h = 1000, at = 0, seed = 'me', selected = false,
+/** Big-head cutout. (x, y) = bottom centre of the body; `size` = height of a standing body in px. */
+export const Me: React.FC<{face: Face; pose?: Pose; x: number; y: number; size?: number; at?: number; seed?: string; selected?: boolean; headScale?: number}> = ({
+  face, pose = 'stand', x, y, size = 900, at = 0, seed = 'me', selected = false, headScale = 1,
 }) => {
   const p = usePop(at);
   const b = useBoil(seed);
-  const bodyW = (685 / 1676) * h;
-  const headW = head === 'smile' ? h * 0.46 : h * 0.34;
-  const headH = headW * HEAD_RATIO[head];
-  const headBottom = h * 0.085; // head overlaps the collar a little
+  const s = size / 822;
+  const P = POSE[pose];
+  const bw = P.w * s, bh = P.h * s;
+  const hw = size * 0.3 * headScale, hh = hw * (FACE.h / FACE.w);
+  const left = x - bw / 2, top = y - bh;
+  const neckX = left + P.neckX * bw, neckY = top + P.neckY * bh;
   return (
-    <div style={{position: 'absolute', left: x - bodyW / 2, top: y - h - headH + headBottom, width: bodyW, height: h + headH - headBottom,
-      transform: `translate(${b.x}px, ${b.y + (1 - p) * 80}px) rotate(${b.r}deg)`, opacity: Math.min(1, p * 2)}}>
-      <Img src={staticFile('private/body.png')} style={{position: 'absolute', bottom: 0, left: 0, width: bodyW, height: h}} />
-      <div style={{position: 'absolute', top: 0, left: bodyW * 0.55 - headW / 2, width: headW, height: headH}}>
-        <Img src={staticFile(`private/head_${head}.png`)} style={{width: '100%', height: '100%'}} />
-        {selected && <Selection w={headW} h={headH} />}
+    <div style={{position: 'absolute', inset: 0, transform: `translate(${b.x}px, ${b.y + (1 - p) * 80}px)`, opacity: Math.min(1, p * 2)}}>
+      <Img src={staticFile(`private/body_${pose}.png`)} style={{position: 'absolute', left, top, width: bw, height: bh}} />
+      <div style={{position: 'absolute', left: neckX - hw / 2, top: neckY - hh + hh * 0.07, width: hw, height: hh, transform: `rotate(${b.r * 1.5}deg)`}}>
+        <Img src={staticFile(`private/face_${face}.png`)} style={{width: '100%', height: '100%'}} />
+        {selected && <Selection w={hw} h={hh} />}
       </div>
     </div>
   );
@@ -236,12 +248,12 @@ export const Handle: React.FC = () => (
 );
 
 /** Big face close-up (no body). */
-export const Face: React.FC<{head: Head; w?: number; cy?: number; seed?: string; at?: number}> = ({head, w = 700, cy = 900, seed = 'face', at = 0}) => {
+export const FaceCloseUp: React.FC<{face: Face; w?: number; cy?: number; seed?: string; at?: number}> = ({face, w = 640, cy = 900, seed = 'face', at = 0}) => {
   const p = usePop(at);
   const b = useBoil(seed, 4);
-  const h = w * HEAD_RATIO[head];
+  const h = w * (FACE.h / FACE.w);
   return (
-    <Img src={staticFile(`private/head_${head}.png`)} style={{position: 'absolute', width: w, height: h, left: 540 - w / 2 + b.x, top: cy - h / 2 + b.y,
+    <Img src={staticFile(`private/face_${face}.png`)} style={{position: 'absolute', width: w, height: h, left: 540 - w / 2 + b.x, top: cy - h / 2 + b.y,
       transform: `rotate(${b.r}deg) scale(${0.8 + 0.2 * p})`}} />
   );
 };
