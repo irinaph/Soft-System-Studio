@@ -115,7 +115,7 @@ export const Note: React.FC<{text: string; x: number; y: number; at?: number; si
 // Pieces cut from the generated face and body sheets (public/private, not committed).
 export type Face = 'neutral' | 'smile' | 'sideeye' | 'surprised' | 'hmm' | 'wink';
 export type Pose = 'stand' | 'crossed' | 'shrug' | 'point' | 'laptop' | 'wave';
-const FACE = {w: 615, h: 852};
+const FACE = {w: 597, h: 811};
 // w/h in px; neckX/neckY = where the neck stump sits, as a fraction of the body image.
 const POSE: Record<Pose, {w: number; h: number; neckX: number; neckY: number}> = {
   stand: {w: 282, h: 822, neckX: 0.504, neckY: 0},
