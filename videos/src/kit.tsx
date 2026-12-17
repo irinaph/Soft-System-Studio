@@ -1,0 +1,247 @@
+// "SSS · дневник" kit: paper, ink, terracotta, petrol green.
+import React from 'react';
+import {AbsoluteFill, Img, random, spring, staticFile, useCurrentFrame, useVideoConfig} from 'remotion';
+import {loadFont as loadSerif} from '@remotion/google-fonts/PlayfairDisplay';
+import {loadFont as loadMono} from '@remotion/google-fonts/JetBrainsMono';
+import {loadFont as loadHand} from '@remotion/google-fonts/Caveat';
+
+const serif = loadSerif('normal', {weights: ['700'], subsets: ['latin', 'cyrillic']}).fontFamily;
+const mono = loadMono('normal', {weights: ['700'], subsets: ['latin', 'cyrillic']}).fontFamily;
+const hand = loadHand('normal', {weights: ['600'], subsets: ['latin', 'cyrillic']}).fontFamily;
+
+export const C = {
+  paper: '#F3ECDF',
+  ink: '#26211D',
+  terra: '#C2603F',
+  terraLight: '#EBB39B',
+  petrol: '#1E5B5E',
+  petrolLight: '#A9C7C4',
+};
+
+/** Pop-in: 0→1 with a small overshoot, starting at `at` frames. */
+export const usePop = (at = 0) => {
+  const frame = useCurrentFrame();
+  const {fps} = useVideoConfig();
+  return spring({frame: frame - at, fps, config: {damping: 11, stiffness: 180, mass: 0.6}});
+};
+
+/** Stop-motion "boil": a tiny jitter that changes every 3 frames. */
+export const useBoil = (seed: string, amp = 3) => {
+  const step = Math.floor(useCurrentFrame() / 3);
+  return {
+    x: (random(`${seed}x${step}`) - 0.5) * amp,
+    y: (random(`${seed}y${step}`) - 0.5) * amp,
+    r: (random(`${seed}r${step}`) - 0.5) * amp * 0.4,
+  };
+};
+
+// ---------- Backgrounds ----------
+export const DotPaper: React.FC = () => (
+  <AbsoluteFill style={{background: C.paper, backgroundImage: `radial-gradient(${C.ink}33 2.4px, transparent 2.6px)`, backgroundSize: '34px 34px'}} />
+);
+
+export const Notebook: React.FC = () => (
+  <AbsoluteFill
+    style={{
+      background: C.paper,
+      backgroundImage: `linear-gradient(${C.petrol}40 2px, transparent 2px), linear-gradient(90deg, ${C.petrol}40 2px, transparent 2px)`,
+      backgroundSize: '48px 48px',
+    }}
+  >
+    <div style={{position: 'absolute', left: 120, top: 0, bottom: 0, width: 3, background: C.terra, opacity: 0.6}} />
+  </AbsoluteFill>
+);
+
+export const TerraPattern: React.FC = () => (
+  <AbsoluteFill
+    style={{
+      background: C.terra,
+      backgroundImage: `repeating-linear-gradient(0deg, ${C.terraLight}55 0 36px, transparent 36px 72px), repeating-linear-gradient(90deg, ${C.terraLight}55 0 36px, transparent 36px 72px)`,
+    }}
+  />
+);
+
+export const WavyStripes: React.FC<{bg?: string; line?: string}> = ({bg = C.petrolLight, line = C.paper}) => {
+  const paths = [];
+  for (let x = -40; x < 1120; x += 46) {
+    let d = `M ${x} -20`;
+    for (let y = 0; y <= 1960; y += 60) d += ` Q ${x + (y % 120 === 0 ? 7 : -7)} ${y + 30} ${x} ${y + 60}`;
+    paths.push(<path key={x} d={d} stroke={line} strokeWidth={5} fill="none" strokeLinecap="round" />);
+  }
+  return (
+    <AbsoluteFill style={{background: bg}}>
+      <svg width={1080} height={1920}>{paths}</svg>
+    </AbsoluteFill>
+  );
+};
+
+// ---------- Type ----------
+/** Word sticker: ink serif with a light terracotta outline. 1–3 words per shot. */
+export const Words: React.FC<{text: string; at?: number; y?: number; size?: number}> = ({text, at = 0, y = 1440, size = 96}) => {
+  const p = usePop(at);
+  const base: React.CSSProperties = {position: 'absolute', inset: 0, fontFamily: serif, fontSize: size, lineHeight: 1.1, textAlign: 'center'};
+  return (
+    <div style={{position: 'absolute', left: 60, right: 60, top: y, transform: `scale(${0.85 + 0.15 * p}) rotate(-1.5deg)`, opacity: Math.min(1, p * 1.5)}}>
+      <div style={{...base, position: 'relative', color: 'transparent', WebkitTextStroke: `22px ${C.terraLight}`}}>{text}</div>
+      <div style={{...base, color: C.ink}}>{text}</div>
+    </div>
+  );
+};
+
+/** Mono uppercase label with a hard black shadow: "ЗАПИС №1", "ДА / НЕ". */
+export const Label: React.FC<{text: string; x: number; y: number; at?: number; size?: number; rot?: number}> = ({text, x, y, at = 0, size = 44, rot = -3}) => {
+  const p = usePop(at);
+  return (
+    <div
+      style={{
+        position: 'absolute', left: x, top: y, fontFamily: mono, fontSize: size, letterSpacing: 2, textTransform: 'uppercase',
+        color: C.ink, background: C.paper, border: `4px solid ${C.ink}`, boxShadow: `8px 8px 0 ${C.ink}`, padding: '10px 22px',
+        transform: `scale(${p}) rotate(${rot}deg)`, transformOrigin: 'left center',
+      }}
+    >
+      {text}
+    </div>
+  );
+};
+
+export const Note: React.FC<{text: string; x: number; y: number; at?: number; size?: number; rot?: number}> = ({text, x, y, at = 0, size = 64, rot = -4}) => {
+  const p = usePop(at);
+  return (
+    <div style={{position: 'absolute', left: x, top: y, fontFamily: hand, fontSize: size, color: C.petrol, transform: `rotate(${rot}deg)`, opacity: p, whiteSpace: 'pre'}}>{text}</div>
+  );
+};
+
+// ---------- Character ----------
+export type Head = 'neutral' | 'smile' | 'smirk';
+const HEAD_RATIO: Record<Head, number> = {neutral: 1093 / 1003, smile: 398 / 524, smirk: 1170 / 992};
+
+/** Big-head cutout: real head ~1.5× scale on the outfit body. (x, y) = feet centre. */
+export const Me: React.FC<{head: Head; x: number; y: number; h?: number; at?: number; seed?: string; selected?: boolean}> = ({
+  head, x, y, h = 1000, at = 0, seed = 'me', selected = false,
+}) => {
+  const p = usePop(at);
+  const b = useBoil(seed);
+  const bodyW = (685 / 1676) * h;
+  const headW = head === 'smile' ? h * 0.46 : h * 0.34;
+  const headH = headW * HEAD_RATIO[head];
+  const headBottom = h * 0.085; // head overlaps the collar a little
+  return (
+    <div style={{position: 'absolute', left: x - bodyW / 2, top: y - h - headH + headBottom, width: bodyW, height: h + headH - headBottom,
+      transform: `translate(${b.x}px, ${b.y + (1 - p) * 80}px) rotate(${b.r}deg)`, opacity: Math.min(1, p * 2)}}>
+      <Img src={staticFile('private/body.png')} style={{position: 'absolute', bottom: 0, left: 0, width: bodyW, height: h}} />
+      <div style={{position: 'absolute', top: 0, left: bodyW * 0.55 - headW / 2, width: headW, height: headH}}>
+        <Img src={staticFile(`private/head_${head}.png`)} style={{width: '100%', height: '100%'}} />
+        {selected && <Selection w={headW} h={headH} />}
+      </div>
+    </div>
+  );
+};
+
+export const Selection: React.FC<{w: number; h: number}> = ({w, h}) => {
+  const pts = [[0, 0], [w / 2, 0], [w, 0], [0, h / 2], [w, h / 2], [0, h], [w / 2, h], [w, h]];
+  return (
+    <div style={{position: 'absolute', inset: -10, border: `3px solid ${C.petrol}`}}>
+      {pts.map(([px, py], i) => (
+        <div key={i} style={{position: 'absolute', left: px + 10 - 9, top: py + 10 - 9, width: 18, height: 18, background: '#fff', border: `3px solid ${C.petrol}`, transform: 'translate(-10px,-10px)'}} />
+      ))}
+    </div>
+  );
+};
+
+export const Cursor: React.FC<{x: number; y: number}> = ({x, y}) => (
+  <svg style={{position: 'absolute', left: x, top: y}} width={56} height={72} viewBox="0 0 28 36">
+    <path d="M2 2 L2 28 L9 21 L14 33 L19 31 L14 19 L24 19 Z" fill="#fff" stroke={C.ink} strokeWidth={2.4} strokeLinejoin="round" />
+  </svg>
+);
+
+/** Design-tool toolbar as decoration. */
+export const Toolbar: React.FC<{y?: number; at?: number}> = ({y = 110, at = 0}) => {
+  const p = usePop(at);
+  const icons = ['↖', '▢', 'T', '✎', '◯'];
+  return (
+    <div style={{position: 'absolute', top: y, left: '50%', transform: `translateX(-50%) scale(${p})`, display: 'flex', gap: 14, padding: '14px 22px',
+      background: C.paper, border: `4px solid ${C.ink}`, borderRadius: 22, boxShadow: `6px 6px 0 ${C.ink}`, fontFamily: mono}}>
+      {icons.map((ic, i) => (
+        <div key={ic} style={{width: 62, height: 62, display: 'grid', placeItems: 'center', fontSize: 34, color: i === 1 ? C.paper : C.ink,
+          background: i === 1 ? C.petrol : 'transparent', borderRadius: 12}}>{ic}</div>
+      ))}
+    </div>
+  );
+};
+
+/** Empty post card placeholder. */
+export const PostCard: React.FC<{x: number; y: number; at?: number; rot?: number; size?: number}> = ({x, y, at = 0, rot = 0, size = 230}) => {
+  const p = usePop(at);
+  return (
+    <div style={{position: 'absolute', left: x, top: y, width: size, height: size * 1.25, background: C.paper, border: `4px solid ${C.ink}`,
+      borderRadius: 14, boxShadow: `6px 6px 0 ${C.ink}`, transform: `scale(${p}) rotate(${rot}deg)`, padding: 16, boxSizing: 'border-box'}}>
+      <div style={{height: '62%', border: `3px dashed ${C.terra}`, borderRadius: 8}} />
+      <div style={{marginTop: 14, height: 14, width: '80%', background: `${C.ink}22`, borderRadius: 7}} />
+      <div style={{marginTop: 10, height: 14, width: '55%', background: `${C.ink}22`, borderRadius: 7}} />
+    </div>
+  );
+};
+
+/** Torn black-and-white photo. Pass `src` once the real Носия / #лайвс photos exist. */
+export const TornPhoto: React.FC<{x: number; y: number; w: number; h: number; caption: string; src?: string; at?: number; rot?: number; seed: string}> = ({
+  x, y, w, h, caption, src, at = 0, rot = 0, seed,
+}) => {
+  const p = usePop(at);
+  const pts: string[] = [];
+  const n = 18;
+  for (let i = 0; i <= n; i++) pts.push(`${(i / n) * 100}% ${random(seed + 't' + i) * 4}%`);
+  for (let i = n; i >= 0; i--) pts.push(`${(i / n) * 100}% ${96 + random(seed + 'b' + i) * 4}%`);
+  return (
+    <div style={{position: 'absolute', left: x, top: y, width: w, height: h, transform: `scale(${p}) rotate(${rot}deg)`, filter: `drop-shadow(6px 6px 0 ${C.ink})`}}>
+      <div style={{width: '100%', height: '100%', clipPath: `polygon(${pts.join(',')})`, background: '#fbfaf7', padding: 18, boxSizing: 'border-box'}}>
+        {src ? (
+          <Img src={staticFile(src)} style={{width: '100%', height: '82%', objectFit: 'cover', filter: 'grayscale(1) contrast(1.1)'}} />
+        ) : (
+          <div style={{width: '100%', height: '82%', background: `repeating-linear-gradient(45deg, #bdbab4 0 14px, #c9c6c0 14px 28px)`, display: 'grid', placeItems: 'center',
+            fontFamily: mono, fontSize: 26, color: '#55524d'}}>СНИМКА</div>
+        )}
+        <div style={{fontFamily: hand, fontSize: 52, color: C.ink, textAlign: 'center', marginTop: 4}}>{caption}</div>
+      </div>
+    </div>
+  );
+};
+
+export const Arrow: React.FC<{d: string; at?: number}> = ({d, at = 0}) => {
+  const frame = useCurrentFrame();
+  const t = Math.max(0, Math.min(1, (frame - at) / 18));
+  return (
+    <svg style={{position: 'absolute', inset: 0}} width={1080} height={1920}>
+      <path d={d} stroke={C.petrol} strokeWidth={7} fill="none" strokeLinecap="round" pathLength={1} strokeDasharray={1} strokeDashoffset={1 - t} markerEnd={t > 0.95 ? 'url(#ah)' : undefined} />
+      <defs>
+        <marker id="ah" viewBox="0 0 10 10" refX="5" refY="5" markerWidth="4" markerHeight="4" orient="auto-start-reverse">
+          <path d="M0 0 L10 5 L0 10" fill="none" stroke={C.petrol} strokeWidth={2} />
+        </marker>
+      </defs>
+    </svg>
+  );
+};
+
+export const Sticker: React.FC<{text: string; x: number; y: number; at?: number; rot?: number; bg?: string; color?: string}> = ({
+  text, x, y, at = 0, rot = 4, bg = C.terra, color = C.paper,
+}) => {
+  const p = usePop(at);
+  return (
+    <div style={{position: 'absolute', left: x, top: y, fontFamily: serif, fontSize: 54, color, background: bg, padding: '16px 30px', borderRadius: 40,
+      border: `4px solid ${C.ink}`, boxShadow: `6px 6px 0 ${C.ink}`, transform: `scale(${p}) rotate(${rot}deg)`, whiteSpace: 'pre', textAlign: 'center'}}>{text}</div>
+  );
+};
+
+export const Handle: React.FC = () => (
+  <div style={{position: 'absolute', right: 48, top: 64, fontFamily: mono, fontSize: 26, color: C.ink, opacity: 0.55}}>@softsystemsocial</div>
+);
+
+/** Big face close-up (no body). */
+export const Face: React.FC<{head: Head; w?: number; cy?: number; seed?: string; at?: number}> = ({head, w = 700, cy = 900, seed = 'face', at = 0}) => {
+  const p = usePop(at);
+  const b = useBoil(seed, 4);
+  const h = w * HEAD_RATIO[head];
+  return (
+    <Img src={staticFile(`private/head_${head}.png`)} style={{position: 'absolute', width: w, height: h, left: 540 - w / 2 + b.x, top: cy - h / 2 + b.y,
+      transform: `rotate(${b.r}deg) scale(${0.8 + 0.2 * p})`}} />
+  );
+};
