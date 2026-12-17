@@ -4,10 +4,13 @@ import {AbsoluteFill, Img, random, spring, staticFile, useCurrentFrame, useVideo
 import {loadFont as loadSerif} from '@remotion/google-fonts/PlayfairDisplay';
 import {loadFont as loadMono} from '@remotion/google-fonts/JetBrainsMono';
 import {loadFont as loadHand} from '@remotion/google-fonts/Caveat';
+import {loadFont as loadPixel} from '@remotion/google-fonts/PressStart2P';
 
 const serif = loadSerif('normal', {weights: ['700'], subsets: ['latin', 'cyrillic']}).fontFamily;
 const mono = loadMono('normal', {weights: ['700'], subsets: ['latin', 'cyrillic']}).fontFamily;
 export const serif_ = serif;
+/** Pixel font for anything inside the retro UI (pop-ups, buttons, titles). Has Cyrillic. */
+export const pixel = loadPixel('normal', {weights: ['400'], subsets: ['latin', 'cyrillic', 'cyrillic-ext']}).fontFamily;
 export const mono_ = mono;
 const hand = loadHand('normal', {weights: ['600'], subsets: ['latin', 'cyrillic']}).fontFamily;
 
@@ -295,17 +298,17 @@ const place = (r: Rect, s: number): React.CSSProperties => ({position: 'absolute
 
 /** Retro pop-up for a quote or a CTA: optional title in the blue bar, text in the body, label on the button. */
 export const Popup: React.FC<{variant?: 'wide' | 'square' | 'tall'; x: number; y: number; w: number; title?: string; text: React.ReactNode; button?: string;
-  at?: number; rot?: number; textSize?: number; mono?: boolean}> = ({variant = 'wide', x, y, w, title, text, button = 'OK', at = 0, rot = 0, textSize, mono = false}) => {
+  at?: number; rot?: number; textSize?: number}> = ({variant = 'wide', x, y, w, title, text, button = 'OK', at = 0, rot = 0, textSize}) => {
   const p = usePop(at);
   const V = WINDOWS[variant];
   const s = w / V.W;
   return (
     <div style={{position: 'absolute', left: x, top: y, width: w, height: V.H * s, transform: `scale(${p}) rotate(${rot}deg)`, filter: `drop-shadow(8px 8px 0 ${C.ink}55)`}}>
       <Img src={staticFile(`props/${V.file}.png`)} style={{width: '100%', height: '100%', imageRendering: 'pixelated'}} />
-      {title && <div style={{...place(V.title, s), color: '#fff', fontFamily: mono_, fontSize: V.title.h * s * 0.6, lineHeight: `${V.title.h * s}px`, paddingLeft: 4 * s, whiteSpace: 'nowrap', overflow: 'hidden'}}>{title}</div>}
+      {title && <div style={{...place(V.title, s), color: '#fff', fontFamily: pixel, fontSize: V.title.h * s * 0.42, lineHeight: `${V.title.h * s}px`, paddingLeft: 4 * s, whiteSpace: 'nowrap', overflow: 'hidden'}}>{title}</div>}
       <div style={{...place(V.body, s), display: 'flex', alignItems: 'center', justifyContent: 'center', textAlign: 'center', padding: 8 * s, boxSizing: 'border-box',
-        fontFamily: mono ? mono_ : serif_, fontSize: textSize ?? 13 * s, lineHeight: 1.15, color: C.ink}}>{text}</div>
-      <div style={{...place(V.btn, s), display: 'flex', alignItems: 'center', justifyContent: 'center', fontFamily: mono_, fontSize: V.btn.h * s * 0.48, color: C.ink}}>{button}</div>
+        fontFamily: pixel, fontSize: textSize ?? 8.5 * s, lineHeight: 1.5, color: C.ink}}>{text}</div>
+      <div style={{...place(V.btn, s), display: 'flex', alignItems: 'center', justifyContent: 'center', fontFamily: pixel, fontSize: V.btn.h * s * 0.36, color: C.ink}}>{button}</div>
     </div>
   );
 };
