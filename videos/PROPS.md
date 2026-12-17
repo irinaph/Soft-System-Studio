@@ -39,8 +39,8 @@ Usage: `<Prop name="floppy" x={760} y={420} w={180} at={12} rot={6} />`
 
 ## Pop-up windows: quotes and CTAs
 
-All text inside the pop-ups (title, body, button) is set in **Press Start 2P**, a pixel font with full
-Cyrillic. Pixelify Sans and Tiny5 were tried and rejected: Pixelify has no capital "П" and draws
+All text inside the pop-ups (title, body, button) and the `<Label>` tags ("ЗАПИС №1", "ДА / НЕ") is set in **Press Start 2P**, a pixel font with full
+Cyrillic. Captions (`<Words>`) stay in the serif. Pixelify Sans and Tiny5 were tried and rejected: Pixelify has no capital "П" and draws
 "в"/"д" like "e"/"a", and Tiny5's "е" is hard to read. The font is wide, so keep pop-up text short.
 
 These are empty pop-ups that hold text. Use `<Popup>`, never `<Prop>`:

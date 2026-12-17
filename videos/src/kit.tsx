@@ -93,13 +93,13 @@ export const Words: React.FC<{text: string; at?: number; y?: number; size?: numb
   );
 };
 
-/** Mono uppercase label with a hard black shadow: "ЗАПИС №1", "ДА / НЕ". */
+/** Pixel-font uppercase label with a hard black shadow: "ЗАПИС №1", "ДА / НЕ". */
 export const Label: React.FC<{text: string; x: number; y: number; at?: number; size?: number; rot?: number}> = ({text, x, y, at = 0, size = 44, rot = -3}) => {
   const p = usePop(at);
   return (
     <div
       style={{
-        position: 'absolute', left: x, top: y, fontFamily: mono, fontSize: size, letterSpacing: 2, textTransform: 'uppercase',
+        position: 'absolute', left: x, top: y, fontFamily: pixel, fontSize: size * 0.68, lineHeight: 1.4, letterSpacing: 1, textTransform: 'uppercase',
         color: C.ink, background: C.paper, border: `4px solid ${C.ink}`, boxShadow: `8px 8px 0 ${C.ink}`, padding: '10px 22px',
         transform: `scale(${p}) rotate(${rot}deg)`, transformOrigin: 'left center',
       }}
