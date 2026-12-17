@@ -7,6 +7,8 @@ import {loadFont as loadHand} from '@remotion/google-fonts/Caveat';
 
 const serif = loadSerif('normal', {weights: ['700'], subsets: ['latin', 'cyrillic']}).fontFamily;
 const mono = loadMono('normal', {weights: ['700'], subsets: ['latin', 'cyrillic']}).fontFamily;
+export const serif_ = serif;
+export const mono_ = mono;
 const hand = loadHand('normal', {weights: ['600'], subsets: ['latin', 'cyrillic']}).fontFamily;
 
 export const C = {
@@ -263,7 +265,9 @@ export const FaceCloseUp: React.FC<{face: Face; w?: number; cy?: number; seed?: 
 export type PropName =
   | 'dog' | 'computer' | 'dialog' | 'floppy' | 'floppy_black' | 'joystick' | 'gamepad' | 'gamepad_nes' | 'cds' | 'handheld'
   | 'cassette' | 'cursor' | 'cursor_small' | 'hourglass' | 'hourglass_flipped' | 'jar' | 'pc_small' | 'trash' | 'modem'
-  | 'can' | 'pizza' | 'watch' | 'cartridge';
+  | 'can' | 'pizza' | 'watch' | 'cartridge'
+  | 'puppy' | 'computer_alert' | 'floppy_blue' | 'floppy_red' | 'floppy_grey' | 'floppy_navy' | 'cd' | 'gameboy' | 'gameboy_grey'
+  | 'cursor_arrow' | 'hourglass_small' | 'cassette_grey' | 'heart' | 'key';
 
 /** Pixel-art prop: pops in, then bobs on a stop-motion step. `w` = width in px. */
 export const Prop: React.FC<{name: PropName; x: number; y: number; w: number; at?: number; rot?: number; seed?: string}> = ({
@@ -276,5 +280,44 @@ export const Prop: React.FC<{name: PropName; x: number; y: number; w: number; at
     <Img src={staticFile(`props/${name}.png`)}
       style={{position: 'absolute', left: x, top: y + bob, width: w, imageRendering: 'pixelated',
         transform: `scale(${p}) rotate(${rot}deg)`, filter: `drop-shadow(5px 5px 0 ${C.ink}33)`}} />
+  );
+};
+
+// ---------- Pop-up windows (quotes, CTAs) and the phone (mockups) ----------
+// Regions are in source pixels of the cut art; everything scales with `w`.
+type Rect = {x: number; y: number; w: number; h: number};
+const WINDOWS: Record<'wide' | 'square' | 'tall', {file: string; W: number; H: number; title: Rect; body: Rect; btn: Rect}> = {
+  wide: {file: 'window_wide', W: 198, H: 201, title: {x: 8, y: 8, w: 160, h: 22}, body: {x: 10, y: 38, w: 178, h: 106}, btn: {x: 53, y: 151, w: 90, h: 27}},
+  square: {file: 'window', W: 197, H: 254, title: {x: 8, y: 8, w: 160, h: 22}, body: {x: 10, y: 39, w: 177, h: 158}, btn: {x: 52, y: 203, w: 90, h: 27}},
+  tall: {file: 'window_tall', W: 182, H: 349, title: {x: 8, y: 8, w: 144, h: 22}, body: {x: 10, y: 38, w: 162, h: 256}, btn: {x: 45, y: 300, w: 90, h: 27}},
+};
+const place = (r: Rect, s: number): React.CSSProperties => ({position: 'absolute', left: r.x * s, top: r.y * s, width: r.w * s, height: r.h * s});
+
+/** Retro pop-up for a quote or a CTA: optional title in the blue bar, text in the body, label on the button. */
+export const Popup: React.FC<{variant?: 'wide' | 'square' | 'tall'; x: number; y: number; w: number; title?: string; text: React.ReactNode; button?: string;
+  at?: number; rot?: number; textSize?: number; mono?: boolean}> = ({variant = 'wide', x, y, w, title, text, button = 'OK', at = 0, rot = 0, textSize, mono = false}) => {
+  const p = usePop(at);
+  const V = WINDOWS[variant];
+  const s = w / V.W;
+  return (
+    <div style={{position: 'absolute', left: x, top: y, width: w, height: V.H * s, transform: `scale(${p}) rotate(${rot}deg)`, filter: `drop-shadow(8px 8px 0 ${C.ink}55)`}}>
+      <Img src={staticFile(`props/${V.file}.png`)} style={{width: '100%', height: '100%', imageRendering: 'pixelated'}} />
+      {title && <div style={{...place(V.title, s), color: '#fff', fontFamily: mono_, fontSize: V.title.h * s * 0.6, lineHeight: `${V.title.h * s}px`, paddingLeft: 4 * s, whiteSpace: 'nowrap', overflow: 'hidden'}}>{title}</div>}
+      <div style={{...place(V.body, s), display: 'flex', alignItems: 'center', justifyContent: 'center', textAlign: 'center', padding: 8 * s, boxSizing: 'border-box',
+        fontFamily: mono ? mono_ : serif_, fontSize: textSize ?? 13 * s, lineHeight: 1.15, color: C.ink}}>{text}</div>
+      <div style={{...place(V.btn, s), display: 'flex', alignItems: 'center', justifyContent: 'center', fontFamily: mono_, fontSize: V.btn.h * s * 0.48, color: C.ink}}>{button}</div>
+    </div>
+  );
+};
+
+/** Phone mockup: put any content (an image, a post, a profile) on the screen. */
+export const Phone: React.FC<{x: number; y: number; w: number; at?: number; rot?: number; children?: React.ReactNode}> = ({x, y, w, at = 0, rot = 0, children}) => {
+  const p = usePop(at);
+  const s = w / 137;
+  return (
+    <div style={{position: 'absolute', left: x, top: y, width: w, height: 256 * s, transform: `scale(${p}) rotate(${rot}deg)`, filter: `drop-shadow(8px 8px 0 ${C.ink}55)`}}>
+      <Img src={staticFile('props/phone.png')} style={{width: '100%', height: '100%', imageRendering: 'pixelated'}} />
+      {children && <div style={{...place({x: 15, y: 23, w: 107, h: 227}, s), overflow: 'hidden', background: '#fff', borderRadius: 3 * s}}>{children}</div>}
+    </div>
   );
 };
