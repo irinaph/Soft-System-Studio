@@ -257,3 +257,24 @@ export const FaceCloseUp: React.FC<{face: Face; w?: number; cy?: number; seed?: 
       transform: `rotate(${b.r}deg) scale(${0.8 + 0.2 * p})`}} />
   );
 };
+
+// ---------- Pixel props ----------
+// Cut from the props sheet into public/props (3× nearest-neighbour). See PROPS.md for what each one means.
+export type PropName =
+  | 'dog' | 'computer' | 'dialog' | 'floppy' | 'floppy_black' | 'joystick' | 'gamepad' | 'gamepad_nes' | 'cds' | 'handheld'
+  | 'cassette' | 'cursor' | 'cursor_small' | 'hourglass' | 'hourglass_flipped' | 'jar' | 'pc_small' | 'trash' | 'modem'
+  | 'can' | 'pizza' | 'watch' | 'cartridge';
+
+/** Pixel-art prop: pops in, then bobs on a stop-motion step. `w` = width in px. */
+export const Prop: React.FC<{name: PropName; x: number; y: number; w: number; at?: number; rot?: number; seed?: string}> = ({
+  name, x, y, w, at = 0, rot = 0, seed,
+}) => {
+  const p = usePop(at);
+  const step = Math.floor(useCurrentFrame() / 6);
+  const bob = (random(`${seed ?? name}${step}`) - 0.5) * 6;
+  return (
+    <Img src={staticFile(`props/${name}.png`)}
+      style={{position: 'absolute', left: x, top: y + bob, width: w, imageRendering: 'pixelated',
+        transform: `scale(${p}) rotate(${rot}deg)`, filter: `drop-shadow(5px 5px 0 ${C.ink}33)`}} />
+  );
+};
