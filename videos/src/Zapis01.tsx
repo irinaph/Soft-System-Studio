@@ -40,9 +40,9 @@ const Shot3: React.FC = () => (
     <Sequence from={30}>
       <AbsoluteFill>
         <Wallpaper kind="hearts" />
-        <Prop name="floppy_blue" x={70} y={300} w={190} rot={-8} at={4} />
-        <Prop name="floppy_red" x={820} y={420} w={180} rot={7} at={10} />
-        <Prop name="floppy_navy" x={110} y={880} w={150} rot={5} at={16} />
+        <Prop name="floppy_pink" x={70} y={300} w={190} rot={-8} at={4} />
+        <Prop name="floppy_terra" x={820} y={420} w={180} rot={7} at={10} />
+        <Prop name="floppy_teal" x={110} y={880} w={150} rot={5} at={16} />
         <Me face="smile" pose="wave" x={540} y={1380} size={800} seed="s3" />
         <Words text="UX дизайнер" at={6} y={1440} size={100} />
         <Handle />
@@ -68,7 +68,7 @@ const Shot4: React.FC = () => (
   <AbsoluteFill>
     <Wallpaper kind="petals" />
     <Prop name="cassette" x={80} y={170} w={330} rot={-6} at={2} />
-    <Note text="← преди Reels" x={430} y={200} at={12} size={58} />
+    <Note text="← преди Reels" x={430} y={200} at={12} size={58} paper />
     <Phone x={560} y={300} w={400} at={6} rot={4}><HeartCounter /></Phone>
     <Me face={useFaceCycle(['smile', 'surprised'], 45)} pose="point" x={260} y={1380} size={720} seed="s4" />
     <Words text="до 1 000 000 души" at={10} y={1440} size={96} />
@@ -83,9 +83,9 @@ const Hourglass: React.FC<{x: number; y: number; w: number}> = ({x, y, w}) => {
 const Shot5: React.FC = () => (
   <AbsoluteFill>
     <DotPaper />
-    <NamedFloppy name="бранд_final" color="floppy_blue" x={70} y={180} w={300} rot={-6} at={6} />
-    <NamedFloppy name="бранд_final_2" color="floppy_grey" x={150} y={500} w={300} rot={4} at={40} />
-    <NamedFloppy name="бранд_НАИСТИНА_final" color="floppy_red" x={60} y={830} w={300} rot={-3} at={80} />
+    <NamedFloppy name="бранд_final" color="floppy_pink" x={70} y={180} w={300} rot={-6} at={6} />
+    <NamedFloppy name="бранд_final_2" color="floppy_mint" x={150} y={500} w={300} rot={4} at={40} />
+    <NamedFloppy name="бранд_НАИСТИНА_final" color="floppy_terra" x={60} y={830} w={300} rot={-3} at={80} />
     <Hourglass x={830} y={200} w={150} />
     <Me face={useFaceCycle(['sideeye', 'hmm', 'sideeye'], 50)} pose="stand2" x={700} y={1380} size={780} seed="s5" />
     <Words text="преди първия пост" at={110} y={1450} size={96} />
@@ -122,9 +122,9 @@ const Shot7: React.FC = () => (
     <Sequence from={30}>
       <AbsoluteFill>
         <Wallpaper kind="scales" />
-        <Popup variant="wide" x={470} y={130} w={480} title="проучване 1" text="Кой е клиентът?" button="OK" at={6} textSize={30} rot={2} />
-        <Popup variant="wide" x={440} y={480} w={480} title="проучване 2" text="Какво го тревожи?" button="OK" at={36} textSize={30} rot={-2} />
-        <Popup variant="wide" x={480} y={830} w={480} title="проучване 3" text="Как да помогнем щедро?" button="OK" at={66} textSize={30} rot={1} />
+        <Popup variant="wide" x={470} y={130} w={480} title="проучване 1" text="Кой е клиентът?" button="Провери" at={6} textSize={30} rot={2} />
+        <Popup variant="wide" x={440} y={480} w={480} title="проучване 2" text="Какво го тревожи?" button="Провери" at={36} textSize={30} rot={-2} />
+        <Popup variant="wide" x={480} y={830} w={480} title="проучване 3" text="Как да помогнем щедро?" button="Провери" at={66} textSize={30} rot={1} />
         <Me face={useFaceCycle(['hmm', 'smile'], 60)} pose="point" x={220} y={1400} size={760} seed="s7" />
         <Words text="проучване × 3" at={10} y={1460} size={96} />
       </AbsoluteFill>

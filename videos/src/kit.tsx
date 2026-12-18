@@ -112,10 +112,12 @@ export const Label: React.FC<{text: string; x: number; y: number; at?: number; s
   );
 };
 
-export const Note: React.FC<{text: string; x: number; y: number; at?: number; size?: number; rot?: number}> = ({text, x, y, at = 0, size = 64, rot = -4}) => {
+export const Note: React.FC<{text: string; x: number; y: number; at?: number; size?: number; rot?: number; paper?: boolean}> = ({text, x, y, at = 0, size = 64, rot = -4, paper}) => {
   const p = usePop(at);
+  // paper: a torn paper slip behind the note so it reads on a busy wallpaper
+  const slip = paper ? {background: C.paper, padding: `${size * 0.1}px ${size * 0.3}px`, boxShadow: `4px 5px 0 ${C.ink}22`, fontWeight: 700} : {};
   return (
-    <div style={{position: 'absolute', left: x, top: y, fontFamily: hand, fontSize: size, color: C.petrol, transform: `rotate(${rot}deg)`, opacity: p, whiteSpace: 'pre'}}>{text}</div>
+    <div style={{position: 'absolute', left: x, top: y, fontFamily: hand, fontSize: size, color: C.petrol, transform: `rotate(${rot}deg)`, opacity: p, whiteSpace: 'pre', ...slip}}>{text}</div>
   );
 };
 
@@ -318,7 +320,7 @@ export const Popup: React.FC<{variant?: 'wide' | 'square' | 'tall'; x: number; y
       {title && <div style={{...place(V.title, s), color: '#fff', fontFamily: pixel, fontSize: V.title.h * s * 0.42, lineHeight: `${V.title.h * s}px`, paddingLeft: 4 * s, whiteSpace: 'nowrap', overflow: 'hidden'}}>{title}</div>}
       <div style={{...place(V.body, s), display: 'flex', alignItems: 'center', justifyContent: 'center', textAlign: 'center', padding: 8 * s, boxSizing: 'border-box',
         fontFamily: pixel, fontSize: textSize ?? 8.5 * s, lineHeight: 1.5, color: C.ink}}>{text}</div>
-      <div style={{...place(V.btn, s), display: 'flex', alignItems: 'center', justifyContent: 'center', fontFamily: pixel, fontSize: V.btn.h * s * 0.36, color: C.ink}}>{button}</div>
+      <div style={{...place(V.btn, s), display: 'flex', alignItems: 'center', justifyContent: 'center', fontFamily: pixel, fontSize: Math.min(V.btn.h * s * 0.36, (V.btn.w * s * 0.86) / button.length), color: C.ink}}>{button}</div>
     </div>
   );
 };
@@ -354,7 +356,7 @@ export const ChapterCard: React.FC<{n: string; title: string}> = ({n, title}) =>
 };
 
 /** A floppy with a pixel-font file name on its label. */
-export const NamedFloppy: React.FC<{name: string; color?: 'floppy_blue' | 'floppy_red' | 'floppy_grey' | 'floppy_navy'; x: number; y: number; w: number; at?: number; rot?: number}> = ({
+export const NamedFloppy: React.FC<{name: string; color?: 'floppy_blue' | 'floppy_red' | 'floppy_grey' | 'floppy_navy' | 'floppy_pink' | 'floppy_terra' | 'floppy_mint' | 'floppy_teal'; x: number; y: number; w: number; at?: number; rot?: number}> = ({
   name, color = 'floppy_blue', x, y, w, at = 0, rot = 0,
 }) => {
   const p = usePop(at);
@@ -380,36 +382,40 @@ const daisy = (cx: number, cy: number, r: number, petal: string, mid: string) =>
 const heart = (x: number, y: number, s: number, fill: string) => (
   <path key={`${x}-${y}`} transform={`translate(${x} ${y}) scale(${s})`} d="M0 -6 C -5 -14 -16 -9 -14 0 C -12 7 -4 11 0 15 C 4 11 12 7 14 0 C 16 -9 5 -14 0 -6 Z" fill={fill} />
 );
+// Pastel wallpaper palette: lighter grounds, softer motifs.
+const WP = {pinkBg: '#FCE6EC', mintBg: '#E1F4EC', terraBg: '#F1CFC6', paperBg: '#FDF7F3',
+  pink: '#F6C3D0', pinkDeep: '#EFA3B5', mint: '#BFE6D9', petrol: '#8ECFC5', terra: '#DFA394', paper: '#FFFFFF'};
 export const Wallpaper: React.FC<{kind: WallpaperKind}> = ({kind}) => {
   const id = 'wp-' + kind;
-  let bg = C.pink, tile = 180, body: React.ReactNode = null;
+  const P = WP;
+  let bg = P.pink, tile = 180, body: React.ReactNode = null;
   if (kind === 'daisy') {
-    bg = C.pink; tile = 180;
-    body = <>{daisy(45, 45, 34, '#fff', C.terra)}{daisy(135, 135, 34, C.mint, C.terra)}<circle cx={135} cy={40} r={6} fill={C.terra} /><circle cx={40} cy={140} r={6} fill={C.petrol} /></>;
+    bg = P.pinkBg; tile = 180;
+    body = <>{daisy(45, 45, 34, '#fff', P.terra)}{daisy(135, 135, 34, P.mint, P.terra)}<circle cx={135} cy={40} r={6} fill={P.terra} /><circle cx={40} cy={140} r={6} fill={P.petrol} /></>;
   } else if (kind === 'scales') {
-    bg = C.mint; tile = 120;
+    bg = P.mintBg; tile = 120;
     body = <>{[[0, 0], [120, 0], [60, 60], [0, 120], [120, 120]].map(([x, y]) => (
-      <path key={`${x}${y}`} d={`M ${x - 60} ${y} A 60 60 0 0 0 ${x + 60} ${y}`} fill="none" stroke={C.petrol} strokeWidth={6} />
-    ))}<circle cx={60} cy={30} r={7} fill={C.pinkDeep} /><circle cx={0} cy={90} r={7} fill={C.pinkDeep} /><circle cx={120} cy={90} r={7} fill={C.pinkDeep} /></>;
+      <path key={`${x}${y}`} d={`M ${x - 60} ${y} A 60 60 0 0 0 ${x + 60} ${y}`} fill="none" stroke={P.petrol} strokeWidth={6} />
+    ))}<circle cx={60} cy={30} r={7} fill={P.pinkDeep} /><circle cx={0} cy={90} r={7} fill={P.pinkDeep} /><circle cx={120} cy={90} r={7} fill={P.pinkDeep} /></>;
   } else if (kind === 'flowers') {
-    bg = C.terra; tile = 200;
-    body = <>{daisy(50, 50, 30, C.pink, C.paper)}{daisy(150, 150, 30, C.pink, C.mint)}<circle cx={150} cy={50} r={8} fill={C.mint} /><circle cx={50} cy={150} r={8} fill={C.paper} /></>;
+    bg = P.terraBg; tile = 200;
+    body = <>{daisy(50, 50, 30, P.pink, P.paper)}{daisy(150, 150, 30, P.pink, P.mint)}<circle cx={150} cy={50} r={8} fill={P.mint} /><circle cx={50} cy={150} r={8} fill={P.paper} /></>;
   } else if (kind === 'sprig') {
-    bg = C.paper; tile = 160;
+    bg = P.paperBg; tile = 160;
     const leaf = (x: number, y: number, a: number) => (
       <g key={`${x}-${y}`} transform={`rotate(${a} ${x} ${y})`}>
-        <path d={`M ${x} ${y + 26} L ${x} ${y - 22}`} stroke={C.petrol} strokeWidth={4} strokeLinecap="round" />
-        <ellipse cx={x - 9} cy={y - 6} rx={8} ry={14} fill={C.mint} transform={`rotate(-30 ${x - 9} ${y - 6})`} />
-        <ellipse cx={x + 9} cy={y + 6} rx={8} ry={14} fill={C.mint} transform={`rotate(30 ${x + 9} ${y + 6})`} />
+        <path d={`M ${x} ${y + 26} L ${x} ${y - 22}`} stroke={P.petrol} strokeWidth={4} strokeLinecap="round" />
+        <ellipse cx={x - 9} cy={y - 6} rx={8} ry={14} fill={P.mint} transform={`rotate(-30 ${x - 9} ${y - 6})`} />
+        <ellipse cx={x + 9} cy={y + 6} rx={8} ry={14} fill={P.mint} transform={`rotate(30 ${x + 9} ${y + 6})`} />
       </g>
     );
-    body = <>{leaf(40, 40, -20)}{leaf(120, 120, 25)}<circle cx={120} cy={36} r={7} fill={C.pinkDeep} /><circle cx={38} cy={124} r={6} fill={C.terra} /></>;
+    body = <>{leaf(40, 40, -20)}{leaf(120, 120, 25)}<circle cx={120} cy={36} r={7} fill={P.pinkDeep} /><circle cx={38} cy={124} r={6} fill={P.terra} /></>;
   } else if (kind === 'petals') {
-    bg = C.pink; tile = 140;
-    body = <>{daisy(35, 35, 20, '#fff', C.pinkDeep)}{daisy(105, 105, 20, '#fff', C.petrol)}<circle cx={105} cy={32} r={6} fill={C.terra} /><circle cx={32} cy={108} r={6} fill={C.mint} /></>;
+    bg = P.pinkBg; tile = 140;
+    body = <>{daisy(35, 35, 20, '#fff', P.pinkDeep)}{daisy(105, 105, 20, '#fff', P.petrol)}<circle cx={105} cy={32} r={6} fill={P.terra} /><circle cx={32} cy={108} r={6} fill={P.mint} /></>;
   } else {
-    bg = C.mint; tile = 150;
-    body = <>{heart(38, 40, 1.6, C.pinkDeep)}{heart(113, 115, 1.6, C.terra)}<circle cx={113} cy={38} r={5} fill={C.paper} /><circle cx={38} cy={113} r={5} fill={C.paper} /></>;
+    bg = P.mintBg; tile = 150;
+    body = <>{heart(38, 40, 1.6, P.pinkDeep)}{heart(113, 115, 1.6, P.terra)}<circle cx={113} cy={38} r={5} fill={P.paper} /><circle cx={38} cy={113} r={5} fill={P.paper} /></>;
   }
   return (
     <AbsoluteFill style={{background: bg}}>
