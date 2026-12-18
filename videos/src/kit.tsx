@@ -119,7 +119,7 @@ export const Note: React.FC<{text: string; x: number; y: number; at?: number; si
 // ---------- Character ----------
 // Pieces cut from the generated face and body sheets (public/private, not committed).
 export type Face = 'neutral' | 'smile' | 'sideeye' | 'surprised' | 'hmm' | 'wink';
-export type Pose = 'stand' | 'crossed' | 'shrug' | 'point' | 'laptop' | 'wave';
+export type Pose = 'stand' | 'crossed' | 'shrug' | 'point' | 'laptop' | 'wave' | 'outfit';
 const FACE = {w: 560, h: 768};
 // w/h in px; neckX/neckY = where the neck stump sits, as a fraction of the body image.
 const POSE: Record<Pose, {w: number; h: number; neckX: number; neckY: number}> = {
@@ -129,6 +129,8 @@ const POSE: Record<Pose, {w: number; h: number; neckX: number; neckY: number}> =
   point: {w: 397, h: 838, neckX: 0.34, neckY: 0.012},
   laptop: {w: 473, h: 500, neckX: 0.383, neckY: 0.065},
   wave: {w: 374, h: 835, neckX: 0.56, neckY: 0.03},
+  // Paper-doll body: the flat-lay outfit itself (body_outfit.png, 546×1524), scaled to standing height.
+  outfit: {w: 294, h: 822, neckX: 0.473, neckY: -0.05},
 };
 
 /** Big-head cutout. (x, y) = bottom centre of the body; `size` = height of a standing body in px. */
