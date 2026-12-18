@@ -1,4 +1,4 @@
-// "SSS · дневник" kit: paper, ink, terracotta, petrol green.
+// "SSS · дневник" kit: paper, ink, pink, mint/turquoise and a rosy terracotta (no orange).
 import React from 'react';
 import {AbsoluteFill, Img, random, spring, staticFile, useCurrentFrame, useVideoConfig} from 'remotion';
 import {loadFont as loadSerif} from '@remotion/google-fonts/PlayfairDisplay';
@@ -15,12 +15,15 @@ export const mono_ = mono;
 const hand = loadHand('normal', {weights: ['600'], subsets: ['latin', 'cyrillic']}).fontFamily;
 
 export const C = {
-  paper: '#F3ECDF',
-  ink: '#26211D',
-  terra: '#C2603F',
-  terraLight: '#EBB39B',
-  petrol: '#1E5B5E',
-  petrolLight: '#A9C7C4',
+  paper: '#FBF3EE',
+  ink: '#2A2024',
+  terra: '#B04E45', // rosy clay terracotta, kept away from orange
+  terraLight: '#F2B5C4', // = pink: caption outline
+  pink: '#F2B5C4',
+  pinkDeep: '#E2879D',
+  mint: '#BDE5D7',
+  petrol: '#2F8C86', // turquoise: notes, selection, arrows
+  petrolLight: '#BDE5D7', // = mint
 };
 
 /** Pop-in: 0→1 with a small overshoot, starting at `at` frames. */
@@ -340,7 +343,7 @@ export const ChapterCard: React.FC<{n: string; title: string}> = ({n, title}) =>
   const big: React.CSSProperties = {fontFamily: serif, fontSize: 360, lineHeight: 1, textAlign: 'center'};
   return (
     <AbsoluteFill>
-      <WavyStripes bg={C.terra} line={C.terraLight} />
+      <Wallpaper kind="flowers" />
       <div style={{position: 'absolute', left: 0, right: 0, top: 560, transform: `translate(${b.x}px,${b.y}px) scale(${0.7 + 0.3 * p}) rotate(-4deg)`}}>
         <div style={{...big, color: 'transparent', WebkitTextStroke: `28px ${C.ink}`}}>{n}</div>
         <div style={{...big, position: 'absolute', inset: 0, color: C.paper}}>{n}</div>
@@ -360,5 +363,60 @@ export const NamedFloppy: React.FC<{name: string; color?: 'floppy_blue' | 'flopp
       <Img src={staticFile(`props/${color}.png`)} style={{width: '100%', imageRendering: 'pixelated', display: 'block'}} />
       <div style={{position: 'absolute', left: '14%', right: '14%', top: '58%', fontFamily: pixel, fontSize: w * 0.05, color: C.ink, textAlign: 'center', lineHeight: 1.3, overflowWrap: 'anywhere'}}>{name}</div>
     </div>
+  );
+};
+
+// ---------- Flat wallpapers ----------
+// Repeating flat-style patterns drawn as SVG: pink, mint/turquoise and rosy terracotta.
+export type WallpaperKind = 'daisy' | 'scales' | 'flowers' | 'hearts' | 'sprig' | 'petals';
+const daisy = (cx: number, cy: number, r: number, petal: string, mid: string) => (
+  <g key={`${cx}-${cy}`}>
+    {[0, 72, 144, 216, 288].map((a) => (
+      <ellipse key={a} cx={cx} cy={cy - r * 0.62} rx={r * 0.34} ry={r * 0.52} fill={petal} transform={`rotate(${a} ${cx} ${cy})`} />
+    ))}
+    <circle cx={cx} cy={cy} r={r * 0.3} fill={mid} />
+  </g>
+);
+const heart = (x: number, y: number, s: number, fill: string) => (
+  <path key={`${x}-${y}`} transform={`translate(${x} ${y}) scale(${s})`} d="M0 -6 C -5 -14 -16 -9 -14 0 C -12 7 -4 11 0 15 C 4 11 12 7 14 0 C 16 -9 5 -14 0 -6 Z" fill={fill} />
+);
+export const Wallpaper: React.FC<{kind: WallpaperKind}> = ({kind}) => {
+  const id = 'wp-' + kind;
+  let bg = C.pink, tile = 180, body: React.ReactNode = null;
+  if (kind === 'daisy') {
+    bg = C.pink; tile = 180;
+    body = <>{daisy(45, 45, 34, '#fff', C.terra)}{daisy(135, 135, 34, C.mint, C.terra)}<circle cx={135} cy={40} r={6} fill={C.terra} /><circle cx={40} cy={140} r={6} fill={C.petrol} /></>;
+  } else if (kind === 'scales') {
+    bg = C.mint; tile = 120;
+    body = <>{[[0, 0], [120, 0], [60, 60], [0, 120], [120, 120]].map(([x, y]) => (
+      <path key={`${x}${y}`} d={`M ${x - 60} ${y} A 60 60 0 0 0 ${x + 60} ${y}`} fill="none" stroke={C.petrol} strokeWidth={6} />
+    ))}<circle cx={60} cy={30} r={7} fill={C.pinkDeep} /><circle cx={0} cy={90} r={7} fill={C.pinkDeep} /><circle cx={120} cy={90} r={7} fill={C.pinkDeep} /></>;
+  } else if (kind === 'flowers') {
+    bg = C.terra; tile = 200;
+    body = <>{daisy(50, 50, 30, C.pink, C.paper)}{daisy(150, 150, 30, C.pink, C.mint)}<circle cx={150} cy={50} r={8} fill={C.mint} /><circle cx={50} cy={150} r={8} fill={C.paper} /></>;
+  } else if (kind === 'sprig') {
+    bg = C.paper; tile = 160;
+    const leaf = (x: number, y: number, a: number) => (
+      <g key={`${x}-${y}`} transform={`rotate(${a} ${x} ${y})`}>
+        <path d={`M ${x} ${y + 26} L ${x} ${y - 22}`} stroke={C.petrol} strokeWidth={4} strokeLinecap="round" />
+        <ellipse cx={x - 9} cy={y - 6} rx={8} ry={14} fill={C.mint} transform={`rotate(-30 ${x - 9} ${y - 6})`} />
+        <ellipse cx={x + 9} cy={y + 6} rx={8} ry={14} fill={C.mint} transform={`rotate(30 ${x + 9} ${y + 6})`} />
+      </g>
+    );
+    body = <>{leaf(40, 40, -20)}{leaf(120, 120, 25)}<circle cx={120} cy={36} r={7} fill={C.pinkDeep} /><circle cx={38} cy={124} r={6} fill={C.terra} /></>;
+  } else if (kind === 'petals') {
+    bg = C.pink; tile = 140;
+    body = <>{daisy(35, 35, 20, '#fff', C.pinkDeep)}{daisy(105, 105, 20, '#fff', C.petrol)}<circle cx={105} cy={32} r={6} fill={C.terra} /><circle cx={32} cy={108} r={6} fill={C.mint} /></>;
+  } else {
+    bg = C.mint; tile = 150;
+    body = <>{heart(38, 40, 1.6, C.pinkDeep)}{heart(113, 115, 1.6, C.terra)}<circle cx={113} cy={38} r={5} fill={C.paper} /><circle cx={38} cy={113} r={5} fill={C.paper} /></>;
+  }
+  return (
+    <AbsoluteFill style={{background: bg}}>
+      <svg width={1080} height={1920}>
+        <defs><pattern id={id} width={tile} height={tile} patternUnits="userSpaceOnUse">{body}</pattern></defs>
+        <rect width={1080} height={1920} fill={`url(#${id})`} />
+      </svg>
+    </AbsoluteFill>
   );
 };

@@ -2,8 +2,8 @@
 import React from 'react';
 import {AbsoluteFill, Sequence, useCurrentFrame, interpolate} from 'remotion';
 import {
-  C, ChapterCard, DotPaper, Face, FaceCloseUp, Handle, Label, Me, NamedFloppy, Note, Notebook, Phone, Popup, Prop, TerraPattern, Toolbar,
-  WavyStripes, Words, pixel, serif_,
+  C, ChapterCard, DotPaper, Face, FaceCloseUp, Handle, Label, Me, NamedFloppy, Note, Phone, Popup, Prop, Toolbar,
+  Wallpaper, Words, pixel, serif_,
 } from './kit';
 
 const s = (sec: number) => Math.round(sec * 30);
@@ -26,7 +26,7 @@ const Shot1: React.FC = () => (
 // 4–8 s: a new pop-up: "new project?"
 const Shot2: React.FC = () => (
   <AbsoluteFill>
-    <Notebook />
+    <Wallpaper kind="sprig" />
     <Popup variant="square" x={50} y={120} w={400} title="нов проект?" text="Започни нещо ново?" button="OK" at={2} textSize={30} rot={-3} />
     <Me face={useFaceCycle(['surprised', 'wink'], 40)} pose="shrug" x={660} y={1380} size={780} seed="s2" />
     <Words text="нов проект на 2 седмици" at={6} y={1440} size={72} />
@@ -39,7 +39,7 @@ const Shot3: React.FC = () => (
     <Sequence durationInFrames={30}><ChapterCard n="1" title="аз" /></Sequence>
     <Sequence from={30}>
       <AbsoluteFill>
-        <WavyStripes />
+        <Wallpaper kind="hearts" />
         <Prop name="floppy_blue" x={70} y={300} w={190} rot={-8} at={4} />
         <Prop name="floppy_red" x={820} y={420} w={180} rot={7} at={10} />
         <Prop name="floppy_navy" x={110} y={880} w={150} rot={5} at={16} />
@@ -66,7 +66,7 @@ const HeartCounter: React.FC = () => {
 };
 const Shot4: React.FC = () => (
   <AbsoluteFill>
-    <Notebook />
+    <Wallpaper kind="petals" />
     <Prop name="cassette" x={80} y={170} w={330} rot={-6} at={2} />
     <Note text="← преди Reels" x={430} y={200} at={12} size={58} />
     <Phone x={560} y={300} w={400} at={6} rot={4}><HeartCounter /></Phone>
@@ -98,7 +98,7 @@ const Shot6: React.FC = () => (
     <Sequence durationInFrames={30}><ChapterCard n="2" title="сега" /></Sequence>
     <Sequence from={30}>
       <AbsoluteFill>
-        <TerraPattern />
+        <Wallpaper kind="daisy" />
         <div style={{position: 'absolute', left: 0, right: 0, top: 1180, height: 760, background: C.paper, borderTop: `6px solid ${C.ink}`}} />
         <Prop name="mug_red" x={60} y={960} w={150} at={4} />
         <Prop name="mug_blue" x={220} y={1010} w={140} at={10} />
@@ -121,7 +121,7 @@ const Shot7: React.FC = () => (
     <Sequence durationInFrames={30}><ChapterCard n="3" title="суперсилата" /></Sequence>
     <Sequence from={30}>
       <AbsoluteFill>
-        <WavyStripes />
+        <Wallpaper kind="scales" />
         <Popup variant="wide" x={470} y={130} w={480} title="проучване 1" text="Кой е клиентът?" button="OK" at={6} textSize={30} rot={2} />
         <Popup variant="wide" x={440} y={480} w={480} title="проучване 2" text="Какво го тревожи?" button="OK" at={36} textSize={30} rot={-2} />
         <Popup variant="wide" x={480} y={830} w={480} title="проучване 3" text="Как да помогнем щедро?" button="OK" at={66} textSize={30} rot={1} />
@@ -135,7 +135,7 @@ const Shot7: React.FC = () => (
 // 41–47 s: the quote.
 const Shot8: React.FC = () => (
   <AbsoluteFill>
-    <Notebook />
+    <Wallpaper kind="sprig" />
     <Popup variant="square" x={90} y={160} w={640} title="истина" text="Ако говориш на аудиторията си като на непознат, получаваш отношение на непознат." button="OK" at={2} textSize={32} rot={-2} />
     <Prop name="heart" x={800} y={240} w={170} at={20} rot={8} />
     <Prop name="heart" x={860} y={520} w={110} at={30} rot={-6} seed="h2" />
@@ -152,7 +152,7 @@ const Shot9: React.FC = () => {
       <DotPaper />
       <Toolbar at={2} />
       <Me face={useFaceCycle(['wink', 'smile'], 40)} pose="wave" x={540} y={1360} size={820} selected={f > 20} seed="s9" />
-      <Note text={'Claude Code ✓\nAI боклук ✗'} x={60} y={420} at={30} size={60} rot={-5} />
+      <Note text={'Claude Code ✓\nAI slop ✗'} x={60} y={420} at={30} size={60} rot={-5} />
       <Words text="мини-аз" at={8} y={1440} size={110} />
       <Handle />
     </AbsoluteFill>
