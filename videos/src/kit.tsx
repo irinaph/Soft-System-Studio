@@ -119,17 +119,21 @@ export const Note: React.FC<{text: string; x: number; y: number; at?: number; si
 // ---------- Character ----------
 // Pieces cut from the generated face and body sheets (public/private, not committed).
 export type Face = 'neutral' | 'smile' | 'sideeye' | 'surprised' | 'hmm' | 'wink';
-export type Pose = 'stand' | 'crossed' | 'shrug' | 'point' | 'laptop' | 'wave' | 'outfit';
+export type Pose = 'stand' | 'stand2' | 'crossed' | 'shrug' | 'shrug2' | 'point' | 'laptop' | 'wave' | 'outfit';
 const FACE = {w: 560, h: 768};
-// w/h in px; neckX/neckY = where the neck stump sits, as a fraction of the body image.
+// Body sheet: black sweater over a striped shirt, wide jeans, white sneakers.
+// w/h in px; neckX/neckY = where the head's chin anchors, as a fraction of the body image.
+// neckY sits just above the collar top, so the chin rests in the collar and the collar points stay visible.
 const POSE: Record<Pose, {w: number; h: number; neckX: number; neckY: number}> = {
-  stand: {w: 282, h: 822, neckX: 0.504, neckY: 0},
-  crossed: {w: 294, h: 823, neckX: 0.544, neckY: 0},
-  shrug: {w: 553, h: 816, neckX: 0.522, neckY: 0},
-  point: {w: 397, h: 838, neckX: 0.34, neckY: 0.012},
-  laptop: {w: 473, h: 500, neckX: 0.383, neckY: 0.065},
-  wave: {w: 374, h: 835, neckX: 0.56, neckY: 0.03},
-  // Paper-doll body: the flat-lay outfit itself (body_outfit.png, 546×1524), scaled to standing height.
+  stand: {w: 288, h: 820, neckX: 0.495, neckY: -0.017},
+  stand2: {w: 312, h: 813, neckX: 0.479, neckY: -0.019},
+  crossed: {w: 347, h: 821, neckX: 0.549, neckY: -0.018},
+  shrug: {w: 554, h: 822, neckX: 0.532, neckY: -0.016},
+  shrug2: {w: 544, h: 824, neckX: 0.506, neckY: -0.02},
+  point: {w: 389, h: 817, neckX: 0.384, neckY: -0.015},
+  laptop: {w: 485, h: 525, neckX: 0.448, neckY: -0.028},
+  wave: {w: 377, h: 832, neckX: 0.484, neckY: -0.022},
+  // Paper-doll fallback: the flat-lay outfit itself (body_outfit.png), scaled to standing height.
   outfit: {w: 294, h: 822, neckX: 0.473, neckY: -0.05},
 };
 
