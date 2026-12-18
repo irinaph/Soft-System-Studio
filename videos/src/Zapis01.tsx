@@ -1,108 +1,187 @@
-// Запис №1 · Reel · Започвам от нулата (~25 s). Shots follow the post's script table.
+// Запис №1 · v2 · "Започвам, преди да съм готова" (~58 s). Script built from the survey answers.
 import React from 'react';
 import {AbsoluteFill, Sequence, useCurrentFrame, interpolate} from 'remotion';
-import {Arrow, C, Cursor, DotPaper, Face, FaceCloseUp, Handle, Label, Me, Note, Notebook, PostCard, Sticker, TerraPattern, Toolbar, TornPhoto, WavyStripes, Words} from './kit';
+import {
+  C, ChapterCard, DotPaper, Face, FaceCloseUp, Handle, Label, Me, NamedFloppy, Note, Notebook, Phone, Popup, Prop, TerraPattern, Toolbar,
+  WavyStripes, Words, pixel, serif_,
+} from './kit';
 
 const s = (sec: number) => Math.round(sec * 30);
-
-/** Swap expressions on a beat, like stop motion. */
 const useFaceCycle = (faces: Face[], every = 24): Face => faces[Math.floor(useCurrentFrame() / every) % faces.length];
 
-// 0–3 s: dot paper, me with the laptop, selection frame on the head, cursor, toolbar.
-const Shot1: React.FC = () => {
-  const f = useCurrentFrame();
-  const cx = interpolate(f, [0, 40, 70], [920, 720, 710], {extrapolateRight: 'clamp'});
-  const cy = interpolate(f, [0, 40, 70], [1250, 640, 650], {extrapolateRight: 'clamp'});
-  const face = useFaceCycle(['smile', 'wink', 'smile'], 30);
-  return (
-    <AbsoluteFill>
-      <DotPaper />
-      <Toolbar at={4} />
-      <Me face={face} pose="laptop" x={560} y={1340} size={1050} selected={f > 30} seed="s1" />
-      <Cursor x={cx} y={cy} />
-      <Words text="UX дизайнер" at={8} />
-    </AbsoluteFill>
-  );
-};
+// 0–4 s: 47 tabs. Pop-ups multiply around me at the laptop.
+const tabs = [
+  [60, 180, 'wide', 300], [700, 140, 'square', 300], [380, 90, 'tall', 220], [40, 520, 'square', 280], [760, 520, 'wide', 300],
+  [250, 300, 'wide', 260], [640, 330, 'tall', 200], [120, 760, 'wide', 240],
+] as const;
+const Shot1: React.FC = () => (
+  <AbsoluteFill>
+    <DotPaper />
+    {tabs.map(([x, y, v, w], i) => <Popup key={i} variant={v} x={x} y={y} w={w} title={`таб ${40 + i}`} text="" button="OK" at={i * 9} rot={(i % 3) - 1} />)}
+    <Me face={useFaceCycle(['hmm', 'sideeye'], 30)} pose="laptop" x={560} y={1360} size={1000} seed="s1" />
+    <Words text="47 таба" at={40} y={1440} size={110} />
+  </AbsoluteFill>
+);
 
-// 3–7 s: torn B&W photos from Носия and #лайвс.
+// 4–8 s: a new pop-up: "new project?"
 const Shot2: React.FC = () => (
   <AbsoluteFill>
     <Notebook />
-    <TornPhoto seed="a" x={90} y={330} w={520} h={600} caption="Носия" rot={-6} at={2} />
-    <TornPhoto seed="b" x={470} y={700} w={520} h={600} caption="#лайвс" rot={5} at={14} />
-    <Note text="още преди Reels ↓" x={140} y={1330} at={30} />
-    <Words text="преди Reels" at={6} y={1500} />
+    <Popup variant="square" x={50} y={120} w={400} title="нов проект?" text="Започни нещо ново?" button="OK" at={2} textSize={30} rot={-3} />
+    <Me face={useFaceCycle(['surprised', 'wink'], 40)} pose="shrug" x={660} y={1380} size={780} seed="s2" />
+    <Words text="нов проект на 2 седмици" at={6} y={1440} size={72} />
   </AbsoluteFill>
 );
 
-// 7–11 s: terracotta pattern, me with crossed arms.
-const Shot3: React.FC = () => {
-  const face = useFaceCycle(['sideeye', 'neutral', 'smile'], 30);
+// 8–13 s: chapter 1, hi, I'm Irina.
+const Shot3: React.FC = () => (
+  <AbsoluteFill>
+    <Sequence durationInFrames={30}><ChapterCard n="1" title="аз" /></Sequence>
+    <Sequence from={30}>
+      <AbsoluteFill>
+        <WavyStripes />
+        <Prop name="floppy_blue" x={70} y={300} w={190} rot={-8} at={4} />
+        <Prop name="floppy_red" x={820} y={420} w={180} rot={7} at={10} />
+        <Prop name="floppy_navy" x={110} y={880} w={150} rot={5} at={16} />
+        <Me face="smile" pose="wave" x={540} y={1380} size={800} seed="s3" />
+        <Words text="UX дизайнер" at={6} y={1440} size={100} />
+        <Handle />
+      </AbsoluteFill>
+    </Sequence>
+  </AbsoluteFill>
+);
+
+// 13–19 s: before: Успелите, good news to a million people.
+const HeartCounter: React.FC = () => {
+  const f = useCurrentFrame();
+  const n = Math.round(interpolate(f, [20, 140], [0, 1000000], {extrapolateLeft: 'clamp', extrapolateRight: 'clamp'}) ** 1);
   return (
-    <AbsoluteFill>
-      <TerraPattern />
-      <Me face={face} pose="crossed" x={540} y={1390} size={900} seed="s3" />
-      <Sticker text="UX" x={110} y={420} rot={-8} at={20} bg={C.paper} color={C.ink} />
-      <Sticker text="Instagram" x={660} y={820} rot={7} at={34} bg={C.petrol} />
-      <Words text="сега · двете неща" at={4} y={1450} size={88} />
-    </AbsoluteFill>
+    <div style={{height: '100%', background: C.paper, display: 'grid', placeItems: 'center', alignContent: 'center', gap: 16, textAlign: 'center'}}>
+      <div style={{fontFamily: serif_, fontSize: 40, color: C.ink}}>Успелите</div>
+      <div style={{fontSize: 90, color: '#e0303a', lineHeight: 1}}>♥</div>
+      <div style={{fontFamily: pixel, fontSize: 26, color: C.ink}}>{n.toLocaleString('bg-BG')}</div>
+      <div style={{fontFamily: pixel, fontSize: 14, color: C.ink, opacity: 0.6}}>добри новини</div>
+    </div>
   );
 };
+const Shot4: React.FC = () => (
+  <AbsoluteFill>
+    <Notebook />
+    <Prop name="cassette" x={80} y={170} w={330} rot={-6} at={2} />
+    <Note text="← преди Reels" x={430} y={200} at={12} size={58} />
+    <Phone x={560} y={300} w={400} at={6} rot={4}><HeartCounter /></Phone>
+    <Me face={useFaceCycle(['smile', 'surprised'], 45)} pose="point" x={260} y={1380} size={720} seed="s4" />
+    <Words text="до 1 000 000 души" at={10} y={1440} size={96} />
+  </AbsoluteFill>
+);
 
-// 11–16 s: me in the middle, empty post cards around, 0 followers.
-const Shot4: React.FC = () => {
+// 19–26 s: the brand that never got its first post.
+const Hourglass: React.FC<{x: number; y: number; w: number}> = ({x, y, w}) => {
+  const flip = Math.floor(useCurrentFrame() / 6) % 2 === 0;
+  return <Prop name={flip ? 'hourglass' : 'hourglass_flipped'} x={x} y={y} w={w} seed="hg" />;
+};
+const Shot5: React.FC = () => (
+  <AbsoluteFill>
+    <DotPaper />
+    <NamedFloppy name="бранд_final" color="floppy_blue" x={70} y={180} w={300} rot={-6} at={6} />
+    <NamedFloppy name="бранд_final_2" color="floppy_grey" x={150} y={500} w={300} rot={4} at={40} />
+    <NamedFloppy name="бранд_НАИСТИНА_final" color="floppy_red" x={60} y={830} w={300} rot={-3} at={80} />
+    <Hourglass x={830} y={200} w={150} />
+    <Me face={useFaceCycle(['sideeye', 'hmm', 'sideeye'], 50)} pose="stand2" x={700} y={1380} size={780} seed="s5" />
+    <Words text="преди първия пост" at={110} y={1450} size={96} />
+  </AbsoluteFill>
+);
+
+// 26–33 s: chapter 2, now. The desk, nap time.
+const Shot6: React.FC = () => (
+  <AbsoluteFill>
+    <Sequence durationInFrames={30}><ChapterCard n="2" title="сега" /></Sequence>
+    <Sequence from={30}>
+      <AbsoluteFill>
+        <TerraPattern />
+        <div style={{position: 'absolute', left: 0, right: 0, top: 1180, height: 760, background: C.paper, borderTop: `6px solid ${C.ink}`}} />
+        <Prop name="mug_red" x={60} y={960} w={150} at={4} />
+        <Prop name="mug_blue" x={220} y={1010} w={140} at={10} />
+        <Prop name="bottle" x={850} y={950} w={130} at={16} />
+        <Prop name="truck" x={790} y={1150} w={220} at={22} rot={-4} />
+        <Prop name="cubes" x={60} y={1160} w={170} at={28} />
+        <Me face={useFaceCycle(['smile', 'hmm'], 40)} pose="laptop" x={540} y={1300} size={900} seed="s6" />
+        <Prop name="baby" x={90} y={330} w={210} at={36} rot={-5} />
+        <Note text="z z z" x={300} y={300} at={44} size={80} rot={-10} />
+        <Prop name="toddler" x={820} y={300} w={180} at={42} rot={5} />
+        <Words text="по време на дрямката" at={8} y={1500} size={88} />
+      </AbsoluteFill>
+    </Sequence>
+  </AbsoluteFill>
+);
+
+// 33–41 s: chapter 3, superpower: research.
+const Shot7: React.FC = () => (
+  <AbsoluteFill>
+    <Sequence durationInFrames={30}><ChapterCard n="3" title="суперсилата" /></Sequence>
+    <Sequence from={30}>
+      <AbsoluteFill>
+        <WavyStripes />
+        <Popup variant="wide" x={470} y={130} w={480} title="проучване 1" text="Кой е клиентът?" button="OK" at={6} textSize={30} rot={2} />
+        <Popup variant="wide" x={440} y={480} w={480} title="проучване 2" text="Какво го тревожи?" button="OK" at={36} textSize={30} rot={-2} />
+        <Popup variant="wide" x={480} y={830} w={480} title="проучване 3" text="Как да помогнем щедро?" button="OK" at={66} textSize={30} rot={1} />
+        <Me face={useFaceCycle(['hmm', 'smile'], 60)} pose="point" x={220} y={1400} size={760} seed="s7" />
+        <Words text="проучване × 3" at={10} y={1460} size={96} />
+      </AbsoluteFill>
+    </Sequence>
+  </AbsoluteFill>
+);
+
+// 41–47 s: the quote.
+const Shot8: React.FC = () => (
+  <AbsoluteFill>
+    <Notebook />
+    <Popup variant="square" x={90} y={160} w={640} title="истина" text="Ако говориш на аудиторията си като на непознат, получаваш отношение на непознат." button="OK" at={2} textSize={32} rot={-2} />
+    <Prop name="heart" x={800} y={240} w={170} at={20} rot={8} />
+    <Prop name="heart" x={860} y={520} w={110} at={30} rot={-6} seed="h2" />
+    <Me face={useFaceCycle(['hmm', 'hmm', 'smile'], 30)} pose="crossed" x={780} y={1400} size={700} seed="s8" />
+    <Words text="като на непознат" at={12} y={1460} size={96} />
+  </AbsoluteFill>
+);
+
+// 47–52 s: Claude Code, not AI slop. The mini-me.
+const Shot9: React.FC = () => {
   const f = useCurrentFrame();
   return (
     <AbsoluteFill>
-      <WavyStripes />
-      <PostCard x={50} y={300} rot={-6} at={6} />
-      <PostCard x={800} y={340} rot={5} at={12} />
-      <PostCard x={40} y={900} rot={4} at={18} />
-      <PostCard x={810} y={940} rot={-5} at={24} />
-      <Me face={f < 60 ? 'surprised' : 'hmm'} pose={f < 60 ? 'shrug' : 'stand'} x={540} y={1380} size={880} seed="s4" />
-      <Label text="0 последователи" x={250} y={150} at={30} size={38} rot={-2} />
-      <Words text="от нулата" at={8} y={1460} />
+      <DotPaper />
+      <Toolbar at={2} />
+      <Me face={useFaceCycle(['wink', 'smile'], 40)} pose="wave" x={540} y={1360} size={820} selected={f > 20} seed="s9" />
+      <Note text={'Claude Code ✓\nAI боклук ✗'} x={60} y={420} at={30} size={60} rot={-5} />
+      <Words text="мини-аз" at={8} y={1440} size={110} />
       <Handle />
     </AbsoluteFill>
   );
 };
 
-// 16–21 s: notebook, "първи последовател +1" → "първи клиент", me pointing.
-const Shot5: React.FC = () => (
+// 52–58 s: not ready, Запис №1. Follow the diary.
+const Shot10: React.FC = () => (
   <AbsoluteFill>
-    <Notebook />
-    <Sticker text={'първи\nпоследовател +1'} x={330} y={300} rot={-5} at={4} />
-    <Arrow d="M 620 600 C 760 720, 780 860, 660 980" at={26} />
-    <Sticker text="първи клиент" x={430} y={1020} rot={4} at={46} bg={C.petrol} />
-    <Me face="smile" pose="point" x={240} y={1400} size={700} at={2} seed="s5" />
-    <Note text="дневник · от 0" x={640} y={170} at={10} size={58} rot={5} />
-    <Words text="документирам всичко" at={6} y={1450} size={78} />
+    <DotPaper />
+    <Label text="Запис №1" x={300} y={150} at={2} size={64} />
+    <Popup variant="square" x={560} y={360} w={440} title="последвай" text="Ще стигне ли до запис №2?" button="OK" at={30} textSize={30} rot={3} />
+    <Prop name="puppy" x={640} y={1120} w={200} at={50} rot={-4} />
+    <Me face={useFaceCycle(['smile', 'wink', 'smile'], 30)} pose="stand" x={330} y={1380} size={760} seed="s10" />
+    <Words text="запис №2?" at={20} y={1450} size={110} />
+    <Handle />
   </AbsoluteFill>
 );
 
-// 21–25 s: my face, "ЗАПИС №1", CTA, then a wave.
-const Shot6: React.FC = () => {
-  const face = useFaceCycle(['smile', 'wink', 'smile', 'surprised'], 20);
-  return (
-    <AbsoluteFill>
-      <DotPaper />
-      <FaceCloseUp face={face} w={640} cy={860} seed="s6" />
-      <Label text="Запис №1" x={330} y={330} at={4} size={56} />
-      <Words text="пишете „преглед“" at={10} y={1440} size={92} />
-      <Note text="в коментар ↓" x={380} y={1600} at={30} />
-      <Handle />
-    </AbsoluteFill>
-  );
-};
+const SHOTS: [React.FC, number, number][] = [
+  [Shot1, 0, 4], [Shot2, 4, 8], [Shot3, 8, 13], [Shot4, 13, 19], [Shot5, 19, 26],
+  [Shot6, 26, 33], [Shot7, 33, 41], [Shot8, 41, 47], [Shot9, 47, 52], [Shot10, 52, 58],
+];
+export const ZAPIS01_FRAMES = s(58);
 
 export const Zapis01: React.FC = () => (
   <AbsoluteFill style={{background: C.paper}}>
-    <Sequence durationInFrames={s(3)}><Shot1 /></Sequence>
-    <Sequence from={s(3)} durationInFrames={s(4)}><Shot2 /></Sequence>
-    <Sequence from={s(7)} durationInFrames={s(4)}><Shot3 /></Sequence>
-    <Sequence from={s(11)} durationInFrames={s(5)}><Shot4 /></Sequence>
-    <Sequence from={s(16)} durationInFrames={s(5)}><Shot5 /></Sequence>
-    <Sequence from={s(21)} durationInFrames={s(4)}><Shot6 /></Sequence>
+    {SHOTS.map(([Shot, a, b], i) => (
+      <Sequence key={i} from={s(a)} durationInFrames={s(b - a)}><Shot /></Sequence>
+    ))}
   </AbsoluteFill>
 );

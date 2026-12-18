@@ -276,7 +276,8 @@ export type PropName =
   | 'cassette' | 'cursor' | 'cursor_small' | 'hourglass' | 'hourglass_flipped' | 'jar' | 'pc_small' | 'trash' | 'modem'
   | 'can' | 'pizza' | 'watch' | 'cartridge'
   | 'puppy' | 'computer_alert' | 'floppy_blue' | 'floppy_red' | 'floppy_grey' | 'floppy_navy' | 'cd' | 'gameboy' | 'gameboy_grey'
-  | 'cursor_arrow' | 'hourglass_small' | 'cassette_grey' | 'heart' | 'key';
+  | 'cursor_arrow' | 'hourglass_small' | 'cassette_grey' | 'heart' | 'key'
+  | 'mug_red' | 'mug_blue' | 'bottle' | 'truck' | 'cubes' | 'notes' | 'baby' | 'toddler';
 
 /** Pixel-art prop: pops in, then bobs on a stop-motion step. `w` = width in px. */
 export const Prop: React.FC<{name: PropName; x: number; y: number; w: number; at?: number; rot?: number; seed?: string}> = ({
@@ -327,6 +328,37 @@ export const Phone: React.FC<{x: number; y: number; w: number; at?: number; rot?
     <div style={{position: 'absolute', left: x, top: y, width: w, height: 256 * s, transform: `scale(${p}) rotate(${rot}deg)`, filter: `drop-shadow(8px 8px 0 ${C.ink}55)`}}>
       <Img src={staticFile('props/phone.png')} style={{width: '100%', height: '100%', imageRendering: 'pixelated'}} />
       {children && <div style={{...place({x: 15, y: 23, w: 107, h: 227}, s), overflow: 'hidden', background: '#fff', borderRadius: 3 * s}}>{children}</div>}
+    </div>
+  );
+};
+
+// ---------- Chapter card ----------
+/** Full-screen chapter card: big outlined numeral + title, on wavy stripes. */
+export const ChapterCard: React.FC<{n: string; title: string}> = ({n, title}) => {
+  const p = usePop(0);
+  const b = useBoil('ch' + n, 6);
+  const big: React.CSSProperties = {fontFamily: serif, fontSize: 360, lineHeight: 1, textAlign: 'center'};
+  return (
+    <AbsoluteFill>
+      <WavyStripes bg={C.terra} line={C.terraLight} />
+      <div style={{position: 'absolute', left: 0, right: 0, top: 560, transform: `translate(${b.x}px,${b.y}px) scale(${0.7 + 0.3 * p}) rotate(-4deg)`}}>
+        <div style={{...big, color: 'transparent', WebkitTextStroke: `28px ${C.ink}`}}>{n}</div>
+        <div style={{...big, position: 'absolute', inset: 0, color: C.paper}}>{n}</div>
+      </div>
+      <Words text={title} y={1020} size={110} />
+    </AbsoluteFill>
+  );
+};
+
+/** A floppy with a pixel-font file name on its label. */
+export const NamedFloppy: React.FC<{name: string; color?: 'floppy_blue' | 'floppy_red' | 'floppy_grey' | 'floppy_navy'; x: number; y: number; w: number; at?: number; rot?: number}> = ({
+  name, color = 'floppy_blue', x, y, w, at = 0, rot = 0,
+}) => {
+  const p = usePop(at);
+  return (
+    <div style={{position: 'absolute', left: x, top: y, width: w, transform: `scale(${p}) rotate(${rot}deg)`}}>
+      <Img src={staticFile(`props/${color}.png`)} style={{width: '100%', imageRendering: 'pixelated', display: 'block'}} />
+      <div style={{position: 'absolute', left: '14%', right: '14%', top: '58%', fontFamily: pixel, fontSize: w * 0.05, color: C.ink, textAlign: 'center', lineHeight: 1.3, overflowWrap: 'anywhere'}}>{name}</div>
     </div>
   );
 };
