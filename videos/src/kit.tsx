@@ -282,7 +282,8 @@ export type PropName =
   | 'can' | 'pizza' | 'watch' | 'cartridge'
   | 'puppy' | 'computer_alert' | 'floppy_blue' | 'floppy_red' | 'floppy_grey' | 'floppy_navy' | 'cd' | 'gameboy' | 'gameboy_grey'
   | 'cursor_arrow' | 'hourglass_small' | 'cassette_grey' | 'heart' | 'key'
-  | 'mug_red' | 'mug_blue' | 'bottle' | 'truck' | 'cubes' | 'notes' | 'baby' | 'toddler';
+  | 'mug_red' | 'mug_blue' | 'bottle' | 'truck' | 'cubes' | 'notes' | 'baby' | 'toddler'
+  | 'floppy_pink' | 'floppy_terra' | 'floppy_mint' | 'floppy_teal';
 
 /** Pixel-art prop: pops in, then bobs on a stop-motion step. `w` = width in px. */
 export const Prop: React.FC<{name: PropName; x: number; y: number; w: number; at?: number; rot?: number; seed?: string}> = ({
