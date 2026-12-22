@@ -10,6 +10,9 @@ little desktop windows laid on a desk, while a cut-out version of the creator po
 Reference frames: `references/reference-frames-1.jpg`, `references/reference-frames-2.jpg`
 (open them before designing anything). Exact tokens and component specs: `references/style-tokens.md`.
 
+**For Soft System Studio (@softsystemsocial) videos, read `videos/BRAND.md` first.** It is the agreed brand book and
+overrides the palette, fonts, backgrounds, windows and tone described below, which come from the reference video.
+
 ## The look in one paragraph
 
 Flat, warm, slightly retro. Backgrounds are paper textures (graph paper, lavender with starbursts,
