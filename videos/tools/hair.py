@@ -87,12 +87,27 @@ def bbox(m):
 
 faces = {}
 for name in ['neutral', 'smile', 'sideeye', 'surprised', 'hmm', 'wink']:
-    faces[name] = np.asarray(Image.open(f'{FACES}/face_{name}.png').convert('RGBA').resize((FW, FH), Image.LANCZOS))
+    src = np.asarray(Image.open(f'{FACES}/face_{name}.png').convert('RGBA')).copy()
+    # eye whites and catchlights must be opaque: close any transparent hole inside the face
+    inside = ndimage.binary_fill_holes(src[..., 3] > 200)
+    holes = inside & (src[..., 3] < 255)
+    print(name, 'holes', int(holes.sum()), 'of which black', int((holes & (src[..., :3].max(-1) < 5)).sum()))
+    src[inside, 3] = 255
+    Image.fromarray(src).save(f'{OUT}/face_{name}.png')
+    faces[name] = np.asarray(Image.fromarray(src).resize((FW, FH), Image.LANCZOS))
 # pupil centres, read off a grid: neutral face in its 560×768 box, tiles in tile pixels
 EYES = {'neutral': ((172, 393), (393, 395)), 'braids': ((134, 170), (220, 170)), 'bun': ((150, 251), (242.5, 250)),
         'ponytail': ((150, 222.5), (242.5, 222.5)), 'down': ((137.5, 166), (223.5, 166))}
 (rlx, rly), (rrx, rry) = EYES['neutral']
 print('ref eyes', rlx, rly, rrx, rry)
+
+def eye_zone(name):
+    # Brows and eyes always come from the expression. Read off a grid in the 560×768 box, just inside the old hairline;
+    # the surprised brows sit higher.
+    dy = -25 if name == 'surprised' else 0
+    pts = [(160, 205), (132, 255), (106, 287), (86, 335), (74, 385), (66, 450), (504, 450), (500, 390), (492, 340), (474, 290), (440, 250), (405, 205)]
+    im = Image.new('L', (FW, FH)); ImageDraw.Draw(im).polygon([(x, y + (dy if y < 450 else 0)) for x, y in pts], fill=255)
+    return np.asarray(im) > 0
 
 def outline(rgba, px=7):
     al = Image.fromarray(rgba[..., 3])
@@ -132,13 +147,15 @@ for style, (row, col) in TILES.items():
         m, _, _ = face_mask(f)
         m &= (f[..., 3] > 200) & ~outer_white(f, 4)
         m = ndimage.binary_erosion(m, iterations=3)
-        m = ndimage.binary_opening(m, iterations=4)
+        m = ndimage.binary_opening(m, iterations=4) | eye_zone(name)
+        above = 270 if name == 'surprised' else 295
+        m[:above] &= eye_zone(name)[:above]                # above the brows stay clear of the old hair at the temples
         soft = ndimage.gaussian_filter(m.astype(float), 2.5)
         soft = np.clip(soft * 1.6 - 0.3, 0, 1)            # keep the core solid, feather the edge
         # fade our forehead into the new hairstyle's forehead so no hairline seam shows
         yy = np.arange(FH)[:, None]
-        f0 = 195 if name == 'surprised' else 225
-        soft = soft * np.clip((yy - f0) / 70, 0, 1)
+        f1 = 252 if name == 'surprised' else 282            # fully ours from just above the brows
+        soft = soft * np.clip((yy - (f1 - 70)) / 70, 0, 1)
         layer = f.copy(); layer[..., 3] = (soft * 255).astype(np.uint8)
         im = Image.fromarray(hair.copy())
         # the white tile edge would show where the expression's chin sits lower: remove the old outline
@@ -152,7 +169,14 @@ for style, (row, col) in TILES.items():
         lab, n = ndimage.label(solid)
         sizes = ndimage.sum(solid, lab, range(1, n + 1))
         solid = np.isin(lab, [i + 1 for i, z in enumerate(sizes) if z > 400])   # drop specks
-        solid = ndimage.binary_fill_holes(solid)
+        filled = ndimage.binary_fill_holes(solid)
+        lab, n = ndimage.label(filled & ~solid)
+        sizes = ndimage.sum(lab > 0, lab, range(1, n + 1))
+        tiny = np.isin(lab, [i + 1 for i, z in enumerate(sizes) if z < 400])
+        # slivers between face and hair take the nearest colour (never black); real gaps stay open
+        idx = ndimage.distance_transform_edt(~solid, return_distances=False, return_indices=True)
+        res[tiny, :3] = res[idx[0][tiny], idx[1][tiny], :3]
+        solid |= tiny
         res[..., 3] = np.where(solid, 255, 0)  # clean silhouette, then a fresh sticker edge
         res = outline(res)
         Image.fromarray(res).save(f'{OUT}/face_{name}_{style}.png')
