@@ -12,3 +12,10 @@ Cut-outs live in `public/private/` (face_{neutral,smile,sideeye,surprised,hmm,wi
 npm install
 npx remotion render src/index.ts Zapis01 out/zapis-01.mp4
 ```
+
+## Hairstyles
+
+`<Me hair="braids" | "bun" | "ponytail" | "down" … />` swaps the hairstyle and keeps the expression. The pieces are
+`public/private/face_<face>_<hair>.png` (not committed), built by `tools/hair.py` from a 3×2 hair sheet: it lines each
+hairstyle up with the existing faces by the eyes, keeps the expression's face and fades the forehead into the new
+hairline. Eye positions for each tile are typed into the script by hand. Render `HairTest` to check them on the body.

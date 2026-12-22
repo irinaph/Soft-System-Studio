@@ -126,6 +126,19 @@ export const Note: React.FC<{text: string; x: number; y: number; at?: number; si
 export type Face = 'neutral' | 'smile' | 'sideeye' | 'surprised' | 'hmm' | 'wink';
 export type Pose = 'stand' | 'stand2' | 'crossed' | 'shrug' | 'shrug2' | 'point' | 'laptop' | 'wave' | 'outfit';
 const FACE = {w: 560, h: 768};
+// Hairstyles cut from the hair sheet, laid over each expression (public/private/face_<face>_<hair>.png).
+// The files are the 560×768 face box plus padding for buns, ponytails and braids.
+export type Hair = 'braids' | 'bun' | 'ponytail' | 'down';
+const HAIR_PAD = {l: 240, r: 240, t: 170, b: 560};
+/** The face image as an <Img>, sized to a head box of w×h (with or without a hairstyle). */
+const HeadImg: React.FC<{face: Face; hair?: Hair; w: number; h: number}> = ({face, hair, w, h}) => {
+  if (!hair) return <Img src={staticFile(`private/face_${face}.png`)} style={{width: w, height: h, display: 'block'}} />;
+  const kx = w / FACE.w, ky = h / FACE.h;
+  return (
+    <Img src={staticFile(`private/face_${face}_${hair}.png`)} style={{position: 'absolute', left: -HAIR_PAD.l * kx, top: -HAIR_PAD.t * ky,
+      width: (FACE.w + HAIR_PAD.l + HAIR_PAD.r) * kx, height: (FACE.h + HAIR_PAD.t + HAIR_PAD.b) * ky, maxWidth: 'none'}} />
+  );
+};
 // Body sheet: black sweater over a striped shirt, wide jeans, white sneakers.
 // w/h in px; neckX/neckY = where the head's chin anchors, as a fraction of the body image.
 // neckY sits just above the collar top, so the chin rests in the collar and the collar points stay visible.
@@ -143,8 +156,8 @@ const POSE: Record<Pose, {w: number; h: number; neckX: number; neckY: number}> =
 };
 
 /** Big-head cutout. (x, y) = bottom centre of the body; `size` = height of a standing body in px. */
-export const Me: React.FC<{face: Face; pose?: Pose; x: number; y: number; size?: number; at?: number; seed?: string; selected?: boolean; headScale?: number}> = ({
-  face, pose = 'stand', x, y, size = 900, at = 0, seed = 'me', selected = false, headScale = 1,
+export const Me: React.FC<{face: Face; pose?: Pose; hair?: Hair; x: number; y: number; size?: number; at?: number; seed?: string; selected?: boolean; headScale?: number}> = ({
+  face, hair, pose = 'stand', x, y, size = 900, at = 0, seed = 'me', selected = false, headScale = 1,
 }) => {
   const p = usePop(at);
   const b = useBoil(seed);
@@ -158,7 +171,7 @@ export const Me: React.FC<{face: Face; pose?: Pose; x: number; y: number; size?:
     <div style={{position: 'absolute', inset: 0, transform: `translate(${b.x}px, ${b.y + (1 - p) * 80}px)`, opacity: Math.min(1, p * 2)}}>
       <Img src={staticFile(`private/body_${pose}.png`)} style={{position: 'absolute', left, top, width: bw, height: bh}} />
       <div style={{position: 'absolute', left: neckX - hw / 2, top: neckY - hh + hh * 0.26, width: hw, height: hh, transform: `rotate(${b.r * 1.5}deg)`}}>
-        <Img src={staticFile(`private/face_${face}.png`)} style={{width: '100%', height: '100%'}} />
+        <HeadImg face={face} hair={hair} w={hw} h={hh} />
         {selected && <Selection w={hw} h={hh} />}
       </div>
     </div>
