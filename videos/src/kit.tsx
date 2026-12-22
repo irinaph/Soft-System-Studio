@@ -128,11 +128,13 @@ export type Pose = 'stand' | 'stand2' | 'crossed' | 'shrug' | 'shrug2' | 'point'
 const FACE = {w: 560, h: 768};
 // Hairstyles cut from the hair sheet, laid over each expression (public/private/face_<face>_<hair>.png).
 // The files are the 560×768 face box plus padding for buns, ponytails and braids.
-export type Hair = 'braids' | 'bun' | 'ponytail' | 'down';
+export type Hair = 'braids' | 'bun' | 'ponytail' | 'down' | 'none';
+/** The default hairstyle: the high messy bun. Pass hair="none" for the original face pieces. */
+export const DEFAULT_HAIR: Hair = 'bun';
 const HAIR_PAD = {l: 240, r: 240, t: 170, b: 560};
 /** The face image as an <Img>, sized to a head box of w×h (with or without a hairstyle). */
 const HeadImg: React.FC<{face: Face; hair?: Hair; w: number; h: number}> = ({face, hair, w, h}) => {
-  if (!hair) return <Img src={staticFile(`private/face_${face}.png`)} style={{width: w, height: h, display: 'block'}} />;
+  if (!hair || hair === 'none') return <Img src={staticFile(`private/face_${face}.png`)} style={{width: w, height: h, display: 'block'}} />;
   const kx = w / FACE.w, ky = h / FACE.h;
   return (
     <Img src={staticFile(`private/face_${face}_${hair}.png`)} style={{position: 'absolute', left: -HAIR_PAD.l * kx, top: -HAIR_PAD.t * ky,
@@ -157,7 +159,7 @@ const POSE: Record<Pose, {w: number; h: number; neckX: number; neckY: number}> =
 
 /** Big-head cutout. (x, y) = bottom centre of the body; `size` = height of a standing body in px. */
 export const Me: React.FC<{face: Face; pose?: Pose; hair?: Hair; x: number; y: number; size?: number; at?: number; seed?: string; selected?: boolean; headScale?: number}> = ({
-  face, hair, pose = 'stand', x, y, size = 900, at = 0, seed = 'me', selected = false, headScale = 1,
+  face, hair = DEFAULT_HAIR, pose = 'stand', x, y, size = 900, at = 0, seed = 'me', selected = false, headScale = 1,
 }) => {
   const p = usePop(at);
   const b = useBoil(seed);
@@ -316,9 +318,9 @@ export const Prop: React.FC<{name: PropName; x: number; y: number; w: number; at
 // Regions are in source pixels of the cut art; everything scales with `w`.
 type Rect = {x: number; y: number; w: number; h: number};
 const WINDOWS: Record<'wide' | 'square' | 'tall', {file: string; W: number; H: number; title: Rect; body: Rect; btn: Rect}> = {
-  wide: {file: 'window_wide', W: 198, H: 201, title: {x: 8, y: 8, w: 160, h: 22}, body: {x: 10, y: 38, w: 178, h: 106}, btn: {x: 53, y: 151, w: 90, h: 27}},
-  square: {file: 'window', W: 197, H: 254, title: {x: 8, y: 8, w: 160, h: 22}, body: {x: 10, y: 39, w: 177, h: 158}, btn: {x: 52, y: 203, w: 90, h: 27}},
-  tall: {file: 'window_tall', W: 182, H: 349, title: {x: 8, y: 8, w: 144, h: 22}, body: {x: 10, y: 38, w: 162, h: 256}, btn: {x: 45, y: 300, w: 90, h: 27}},
+  wide: {file: 'window_wide_soft', W: 198, H: 201, title: {x: 8, y: 8, w: 160, h: 22}, body: {x: 10, y: 38, w: 178, h: 106}, btn: {x: 53, y: 151, w: 90, h: 27}},
+  square: {file: 'window_soft', W: 197, H: 254, title: {x: 8, y: 8, w: 160, h: 22}, body: {x: 10, y: 39, w: 177, h: 158}, btn: {x: 52, y: 203, w: 90, h: 27}},
+  tall: {file: 'window_tall_soft', W: 182, H: 349, title: {x: 8, y: 8, w: 144, h: 22}, body: {x: 10, y: 38, w: 162, h: 256}, btn: {x: 45, y: 300, w: 90, h: 27}},
 };
 const place = (r: Rect, s: number): React.CSSProperties => ({position: 'absolute', left: r.x * s, top: r.y * s, width: r.w * s, height: r.h * s});
 

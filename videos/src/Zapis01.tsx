@@ -163,10 +163,10 @@ const Shot9: React.FC = () => {
 const Shot10: React.FC = () => (
   <AbsoluteFill>
     <DotPaper />
-    <Label text="Запис №1" x={300} y={150} at={2} size={64} />
     <Popup variant="square" x={560} y={360} w={440} title="последвай" text="Ще стигне ли до запис №2?" button="OK" at={30} textSize={30} rot={3} />
     <Prop name="puppy" x={640} y={1120} w={200} at={50} rot={-4} />
     <Me face={useFaceCycle(['smile', 'wink', 'smile'], 30)} pose="stand" x={330} y={1380} size={760} seed="s10" />
+    <Label text="Запис №1" x={300} y={150} at={2} size={64} />
     <Words text="запис №2?" at={20} y={1450} size={110} />
     <Handle />
   </AbsoluteFill>

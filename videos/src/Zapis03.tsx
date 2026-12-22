@@ -8,9 +8,9 @@ import {Half, Hourglass, QuoteCard, Shots, TabStorm, s, useFaceCycle} from './sh
 const Shot1: React.FC = () => (
   <AbsoluteFill>
     <Wallpaper kind="sprig" />
-    <Label text="Запис №3" x={80} y={290} at={2} size={64} />
     <Prop name="computer_alert" x={560} y={420} w={380} at={8} rot={4} />
     <Me face={useFaceCycle(['surprised', 'hmm'], 40)} pose="shrug" x={330} y={1400} size={760} seed="b1" />
+    <Label text="Запис №3" x={80} y={290} at={2} size={64} />
     <Words text="3 грешки · психолози" at={12} y={1450} size={84} />
     <Handle />
   </AbsoluteFill>
@@ -34,14 +34,13 @@ const Shot3: React.FC = () => (
       <AbsoluteFill>
         <Half side="left" bg="#E1F4EC" />
         <Half side="right" bg="#FCE6EC" />
-        <Label text="вие пишете" x={50} y={280} at={2} size={40} rot={-2} />
-        <Label text="клиентът търси" x={570} y={280} at={8} size={38} rot={2} />
         <Sticker text="привързаност" x={40} y={440} at={14} rot={-4} bg={C.paper} color={C.ink} />
         <Sticker text="схема" x={120} y={600} at={22} rot={3} bg={C.paper} color={C.ink} />
         <Sticker text={'нарушение\nна съня'} x={50} y={740} at={30} rot={-3} bg={C.paper} color={C.ink} />
         <Sticker text={'не мога\nда спя'} x={600} y={460} at={70} rot={4} bg={C.pinkDeep} color={C.ink} />
         <Sticker text={'караме се\nза дреболии'} x={580} y={700} at={90} rot={-3} bg={C.pinkDeep} color={C.ink} />
         <Me face={useFaceCycle(['hmm', 'sideeye'], 50)} pose="stand" x={540} y={1420} size={440} seed="b3" />
+        <Label text="клиентът търси" x={570} y={280} at={8} size={38} rot={2} />
         <Words text="говорите на колеги" at={10} y={1450} size={88} />
       </AbsoluteFill>
     </Sequence>
@@ -97,10 +96,10 @@ const Shot6: React.FC = () => (
 const Shot7: React.FC = () => (
   <AbsoluteFill>
     <Wallpaper kind="hearts" />
-    <Label text="Запис №3" x={80} y={290} at={2} size={60} />
     <Popup variant="tall" x={560} y={360} w={340} text="Пишете „преглед“ в коментар" button="преглед" at={12} textSize={30} rot={3} />
     <Prop name="dog" x={640} y={1080} w={200} at={36} rot={-4} />
     <Me face={useFaceCycle(['smile', 'wink'], 30)} pose="wave" x={300} y={1400} size={760} seed="b7" />
+    <Label text="Запис №3" x={80} y={290} at={2} size={60} />
     <Words text="коя важи за вас?" at={16} y={1450} size={96} />
     <Handle />
   </AbsoluteFill>

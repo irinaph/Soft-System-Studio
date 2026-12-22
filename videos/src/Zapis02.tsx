@@ -8,9 +8,9 @@ import {ProfileMock, Shots, Strike, s, useFaceCycle} from './shared';
 const Shot1: React.FC = () => (
   <AbsoluteFill>
     <DotPaper />
-    <Label text="Запис №2" x={80} y={290} at={2} size={64} />
     <Popup variant="square" x={530} y={420} w={430} title="въпрос" text="А какво точно правиш?" button="OK" at={10} textSize={30} rot={3} />
     <Me face={useFaceCycle(['surprised', 'hmm'], 40)} pose="shrug2" x={300} y={1380} size={760} seed="a1" />
+    <Label text="Запис №2" x={80} y={290} at={2} size={64} />
     <Words text="какво точно правиш?" at={14} y={1440} size={84} />
     <Handle />
   </AbsoluteFill>
@@ -114,10 +114,10 @@ const Shot6: React.FC = () => {
 const Shot7: React.FC = () => (
   <AbsoluteFill>
     <Wallpaper kind="hearts" />
-    <Label text="Запис №2" x={80} y={290} at={2} size={60} />
     <Popup variant="tall" x={560} y={360} w={340} text="Пишете „преглед“ в коментар" button="преглед" at={14} textSize={30} rot={3} />
     <Prop name="puppy" x={640} y={1080} w={190} at={40} rot={-4} />
     <Me face={useFaceCycle(['smile', 'wink', 'smile'], 30)} pose="point" x={300} y={1400} size={740} seed="a7" />
+    <Label text="Запис №2" x={80} y={290} at={2} size={60} />
     <Words text="пишете „преглед“" at={20} y={1450} size={96} />
     <Handle />
   </AbsoluteFill>
